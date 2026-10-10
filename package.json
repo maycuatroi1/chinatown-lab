@@ -1,0 +1,38 @@
+{
+  "name": "chinatown-lab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phòng thí nghiệm TypeScript cho board game Chinatown: engine luật, định giá thương vụ, bot, self-play, visualizer, bài tập.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "sync-rules": "tsx scripts/sync-rules.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json && tsc -p src/ui/tsconfig.json",
+    "test": "vitest run",
+    "test:ui": "playwright test",
+    "test:artifact": "npm run build:artifact && playwright test --config playwright.artifact.config.ts",
+    "dev": "vite",
+    "build:artifact": "tsx scripts/build-artifact.ts",
+    "sim": "tsx scripts/sim.ts",
+    "train": "tsx scripts/train.ts",
+    "tournament": "tsx scripts/tournament.ts",
+    "bench": "tsx scripts/bench.ts",
+    "replay-schema": "tsx scripts/replay-schema.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.63.0",
+    "@types/node": "^22.20.5",
+    "ajv": "^8.20.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  },
+  "dependencies": {
+    "preact": "^10.29.8",
+    "zod": "^4.6.5"
+  }
+}

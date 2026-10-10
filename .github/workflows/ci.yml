@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # chinatown-harness is not checked out here, so there is no npm run sync-rules: tests read the copies
+      # committed in rules/, and python3 scripts/verify_seams.py in the harness checks they match spec/.
+      - run: npm run typecheck
+
+      - run: npm test
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      # Starts npm run dev on port 4179 and drives the visualizer at desktop width and at 390 px.
+      - run: npm run test:ui
+
+      # Builds dist/chinatown.html and runs the same specs on it from file://, with every outside request failing.
+      - run: npm run test:artifact

@@ -1,0 +1,738 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "chinatown-replay"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "spec_version": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{14}$"
+        }
+      },
+      "required": [
+        "spec_version",
+        "fingerprint"
+      ],
+      "additionalProperties": false,
+      "description": "Bản luật ván được chơi theo: spec_version và dấu vân tay của rules.json đã nạp."
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "players": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Seed của ván, số nguyên không dấu 32 bit."
+        },
+        "trade": {
+          "type": "object",
+          "properties": {
+            "max_rounds": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "max_parties": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "max_rounds",
+            "max_parties"
+          ],
+          "additionalProperties": false,
+          "description": "Giao thức pha giao dịch: tối đa max_rounds vòng; mỗi vòng từng ghế lần lượt đưa một offer hoặc bỏ qua, bắt đầu từ ghế (năm - 1) mod số người; pha dừng sớm khi mọi người bỏ qua liên tiếp. Offer có từ 2 tới max_parties bên."
+        }
+      },
+      "required": [
+        "players",
+        "seed",
+        "trade"
+      ],
+      "additionalProperties": false,
+      "description": "Tham số dựng lại ván: cùng config, cùng luật và cùng quyết định cho cùng replay."
+    },
+    "seats": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bot": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "bot"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "deal"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "hands": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Số lô in trên bàn, từ 1."
+                  }
+                }
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "hands"
+            ],
+            "additionalProperties": false,
+            "description": "Chia thẻ lô: hands[k] là các thẻ ghế k nhận, theo thứ tự rút."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "keep"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "seat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Ghế, từ 0."
+              },
+              "kept": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Số lô in trên bàn, từ 1."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "seat",
+              "kept"
+            ],
+            "additionalProperties": false,
+            "description": "Ghế giữ các thẻ này và đặt marker; thẻ còn lại quay về chồng, chồng được xáo lại."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "draw"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "tiles": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                  }
+                }
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "tiles"
+            ],
+            "additionalProperties": false,
+            "description": "Rút ô từ túi: tiles[k] là các ô ghế k rút, theo thứ tự rút; ô rút ra lật công khai."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "offer"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "round": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "seat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Ghế, từ 0."
+              },
+              "transfers": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "lot"
+                        },
+                        "lot": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Số lô in trên bàn, từ 1."
+                        },
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        },
+                        "to": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "lot",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "tile"
+                        },
+                        "shop": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                        },
+                        "count": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        },
+                        "to": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "shop",
+                        "count",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "money"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "from": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        },
+                        "to": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "amount",
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "Một món đổi chủ: lô (trống hoặc có ô), ô trên tay, hoặc tiền."
+                }
+              },
+              "responses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "seat": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Ghế, từ 0."
+                    },
+                    "accept": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "seat",
+                    "accept"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "accepted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "round",
+              "seat",
+              "transfers",
+              "responses",
+              "accepted"
+            ],
+            "additionalProperties": false,
+            "description": "Ghế seat đưa offer nguyên khối; thực hiện khi mọi bên còn lại đồng ý."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "pass"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "round": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "seat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Ghế, từ 0."
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "round",
+              "seat"
+            ],
+            "additionalProperties": false,
+            "description": "Ghế bỏ qua lượt giao dịch."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "place"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "seat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Ghế, từ 0."
+              },
+              "placements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lot": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Số lô in trên bàn, từ 1."
+                    },
+                    "shop": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                    }
+                  },
+                  "required": [
+                    "lot",
+                    "shop"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "seat",
+              "placements"
+            ],
+            "additionalProperties": false,
+            "description": "Ghế đặt ô từ tay lên lô trống của mình."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "income"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "shops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "owner": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Ghế, từ 0."
+                    },
+                    "shop": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                    },
+                    "lots": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "Số lô in trên bàn, từ 1."
+                      }
+                    },
+                    "complete": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "remainder": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "income": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "owner",
+                    "shop",
+                    "lots",
+                    "complete",
+                    "remainder",
+                    "income"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "totals": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "shops",
+              "totals"
+            ],
+            "additionalProperties": false,
+            "description": "Thu nhập: từng tiệm (tiệm vượt cỡ đã tách thành complete tiệm đủ cỡ và phần dư) và tổng mỗi ghế."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "phase_end"
+              },
+              "year": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Năm của ván, từ 1."
+              },
+              "phase": {
+                "type": "string",
+                "enum": [
+                  "deal_building_cards",
+                  "draw_shop_tiles",
+                  "trade",
+                  "place_shop_tiles",
+                  "earn_income",
+                  "advance_year"
+                ]
+              },
+              "state": {
+                "type": "object",
+                "properties": {
+                  "money": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "description": "Tiền của từng ghế."
+                  },
+                  "owner": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Ghế, từ 0."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": "Chủ của lô (chỉ số lot - 1), null khi chưa ai giữ."
+                  },
+                  "shop": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": "Ô cửa hàng trên lô (chỉ số lot - 1), null khi trống."
+                  },
+                  "hands": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$",
+                        "description": "id loại cửa hàng trong rules.json, như photo hoặc tea_house."
+                      }
+                    },
+                    "description": "Ô trên tay từng ghế, theo thứ tự loại trong rules.json."
+                  },
+                  "deck": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Số thẻ lô còn trong chồng."
+                  },
+                  "bag": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "Số ô còn trong túi."
+                  }
+                },
+                "required": [
+                  "money",
+                  "owner",
+                  "shop",
+                  "hands",
+                  "deck",
+                  "bag"
+                ],
+                "additionalProperties": false,
+                "description": "Trạng thái đầy đủ của bàn (cả phần ẩn với người chơi) lúc hết một pha."
+              }
+            },
+            "required": [
+              "type",
+              "year",
+              "phase",
+              "state"
+            ],
+            "additionalProperties": false,
+            "description": "Hết một pha của năm; state là trạng thái bàn lúc đó."
+          }
+        ]
+      }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "money": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "tiles_on_board": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "score": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "rank": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "winners": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Ghế, từ 0."
+          }
+        }
+      },
+      "required": [
+        "money",
+        "tiles_on_board",
+        "score",
+        "rank",
+        "winners"
+      ],
+      "additionalProperties": false,
+      "description": "Kết quả: điểm là tiền cuối ván; hoà thì ai nhiều ô trên bàn hơn xếp trên."
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "rules",
+    "config",
+    "seats",
+    "events",
+    "result"
+  ],
+  "additionalProperties": false,
+  "title": "Chinatown replay",
+  "description": "Một ván Chinatown do chinatown-lab chơi: config và seed, các sự kiện ngẫu nhiên (chia thẻ, rút ô), mọi quyết định của người chơi, thu nhập và trạng thái bàn sau mỗi pha, và kết quả. Đủ để phát lại bằng engine và vẽ lại từng pha mà không cần engine."
+}

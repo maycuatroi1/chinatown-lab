@@ -1,0 +1,94 @@
+{
+  "spec_version": 1,
+  "note": "Ca kiểm chuẩn cho mô-đun định giá. Mỗi nhóm ghi định lý Lean đã chứng minh nó (research/2026-10-07-cong-thuc-thuong-vu/Chinatown.lean), hoặc lean: null khi mới kiểm bằng sympy. Số hữu tỉ ghi dạng chuỗi chính xác kèm giá trị gần đúng.",
+  "income": {
+    "lean": ["I_khop_luat", "C_khop_bang"],
+    "formula": "I(n, s) = floor(n/s) * (30s - 40) + f(n mod s); f(0)=0, f(1)=10, f(r)=20(r-1) với r >= 2",
+    "by_size": {
+      "3": [0, 10, 20, 50, 60, 70, 100],
+      "4": [0, 10, 20, 40, 80, 90, 100, 120],
+      "5": [0, 10, 20, 40, 60, 110, 120, 130, 150],
+      "6": [0, 10, 20, 40, 60, 80, 140, 150, 160, 180]
+    },
+    "by_size_note": "Phần tử thứ n là I(n, s), n từ 0 tới s + 3"
+  },
+  "marginal": {
+    "lean": ["bang_bien", "o_hoan_tat", "o_thuong"],
+    "by_size": {
+      "3": [10, 10, 30],
+      "4": [10, 10, 20, 40],
+      "5": [10, 10, 20, 20, 50],
+      "6": [10, 10, 20, 20, 20, 60]
+    }
+  },
+  "rulebook_examples": {
+    "lean": ["vi_du_trong_luat"],
+    "cases": [
+      {"what": "Chang có 5 ô Photo liền nhau", "n": 5, "s": 3, "income": 70},
+      {"what": "Simon: Sea Food đủ cỡ", "n": 3, "s": 3, "income": 50},
+      {"what": "Simon: Laundry 3 ô", "n": 3, "s": 5, "income": 40},
+      {"what": "Simon: Factory 2 ô", "n": 2, "s": 6, "income": 20},
+      {"what": "Simon: Factory 1 ô", "n": 1, "s": 6, "income": 10},
+      {"what": "Nối hai tiệm Factory 2 ô và 1 ô bằng lô 55", "merge": [2, 1], "s": 6, "gain": 30},
+      {"what": "Chang có 3 ô Tropical Fish nhận thêm ô của Simon", "n": 4, "s": 4, "income": 80}
+    ]
+  },
+  "game_totals": {
+    "lean": ["tong_lo_giu", "tong_o_rut", "tong_so_o"],
+    "total_tiles": 90,
+    "lots_kept": {"3": 75, "4": 76, "5": 75},
+    "tiles_drawn": {"3": 81, "4": 84, "5": 85}
+  },
+  "price_zone": {
+    "lean": ["vi_du_4_nguoi", "vi_du_3_nguoi", "vi_du_binh_dan_dau", "be_rong_vung_gia"],
+    "formula": "p_min = (lam*A - B)/(1 + lam); p_max = (A - lam*B)/(1 + lam); p* = (A - B)/2; hai bên cùng lam",
+    "cases": [
+      {"A": 200, "B": -40, "lambda": "1/4", "p_min": "72", "p_max": "168", "p_star": "120", "width": "96"},
+      {"A": 200, "B": -40, "lambda": "1/3", "p_min": "80", "p_max": "160", "p_star": "120", "width": "80"},
+      {"A": 200, "B": -40, "lambda": "1/2", "p_min": "280/3", "p_max": "440/3", "p_star": "120", "width": "160/3"},
+      {"A": 200, "B": -40, "lambda": "1", "p_min": "120", "p_max": "120", "p_star": "120", "width": "0"}
+    ]
+  },
+  "draw_probability": {
+    "lean": ["xac_suat_tranh_X", "xac_suat_it_nhat_r_X", "vi_du_sea_food_nhieu_nam"],
+    "cases": [
+      {"K": 30, "m": 2, "D": 3, "p_none": "117/145", "p_at_least_one": "28/145", "p_exact": ["117/145", "27/145", "1/145"]},
+      {"K": 30, "m": 2, "D": 6, "p_none": "92/145", "p_at_least_one": "53/145", "p_exact": ["92/145", "48/145", "1/29"]}
+    ]
+  },
+  "option_value": {
+    "lean": ["tong_duoi", "vi_du_sea_food_nhieu_nam", "vi_du_quyen_chon"],
+    "cases": [
+      {"what": "Sea Food chờ ô thứ ba, tính cả năm 5 và 6", "delta": 30, "p_by_year": {"5": "28/145", "6": "53/145"}, "value": "486/29"},
+      {"what": "Cùng ví dụ, chỉ tính năm 5", "delta": 30, "p_by_year": {"5": "28/145"}, "value": "336/29"},
+      {"what": "Đặt ngay một ô lẻ trong 3 năm", "value": "30"}
+    ]
+  },
+  "board": {
+    "lean": ["so_lo_moi_khu", "du_85_lo", "so_canh", "lo_bon_lang_gieng", "moi_lo_it_nhat_hai_lang_gieng"],
+    "lots_per_district": [15, 12, 15, 16, 12, 15],
+    "adjacent_pairs": 119,
+    "degree_counts": {"2": 34, "3": 34, "4": 17},
+    "lots_with_four_neighbours": [4, 7, 8, 11, 20, 32, 35, 38, 48, 49, 53, 64, 67, 76, 77, 80, 81]
+  },
+  "chain_trade": {
+    "lean": null,
+    "status": "kiểm bằng sympy, chưa chứng minh Lean; xem research/chien-thuat-thuong-luong.md",
+    "setup": "B bán lô x cho A giá p1, A bán x cho C giá p2; b = phần B mất, c = phần C được, u = phần A tự dùng; cùng lam = 1/3",
+    "cases": [
+      {"b": 40, "c": 200, "u": 0, "lambda": "1/3", "p1_min_if_B_knows": "80", "p1_min_if_B_thinks_u": "30", "p2_max": "160", "margin_needed": "40", "holdup_p2": "100", "p1_max_sequential": {"1": "60", "0.7": "45", "0.5": "35"}}
+    ],
+    "coalition": "Tổng W của nhóm m người trong ván N người, trọng số đều, người ngoài không đổi: (N - m)/(N - 1) * G"
+  },
+  "playbook": {
+    "lean": null,
+    "status": "giá trần và sàn là pMax, pMin đã chứng minh; giá mở 1/4 quãng và giá chặn mới kiểm bằng sympy",
+    "cases": [
+      {"what": "Mua lô hoàn tất Dim Sum", "a": 200, "l": 40, "lambda_buyer": "1/3", "lambda_seller": "1/3", "ceiling": "160", "floor": "80", "fair": "120", "opening": "90"},
+      {"what": "Cùng thương vụ, người bán coi bạn là người dẫn", "a": 200, "l": 40, "lambda_seller": "3/5", "floor": "100"},
+      {"what": "Bán lô hoàn tất Factory", "a": 240, "l": 40, "lambda_buyer": "1/3", "lambda_seller": "1/3", "ceiling": "190", "floor": "90", "fair": "140", "opening": "355/2"},
+      {"what": "Đổi chéo Florist lấy lô Take Out", "dV_you": 160, "dV_partner": 120, "cash_to_partner": "20", "score": "280/3"},
+      {"what": "Chặn An bán lô Restaurant cho Chi", "a": 40, "c": 240, "l": 40, "lambda": "1/3", "block_ceiling": "90", "buyer_must_pay_at_least": "140", "your_loss_if_ignored": "200/3"}
+    ]
+  }
+}

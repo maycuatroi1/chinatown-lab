@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+runs
+coverage
+test-results
+playwright-report
+.evo
+.evo-run
+.env
+.env.*
