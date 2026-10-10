@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { decide, type Agent } from "../src/engine/agent.ts";
-import { LOT_COUNT } from "../src/engine/board.ts";
 import { Game } from "../src/engine/game.ts";
 import { observe, type GameState } from "../src/engine/observation.ts";
 import { Rng, STREAM } from "../src/engine/rng.ts";
 import type { DecisionRequest } from "../src/engine/types.ts";
 import { createRandomBot } from "../src/bots/random.ts";
 import { RULES } from "../src/rules/index.ts";
-import { range } from "./helpers.ts";
+import { range, withOtherSecrets } from "./helpers.ts";
 
 const OBSERVATION_KEYS = ["bag", "deckSize", "hands", "incomes", "lots", "money", "phase", "players", "seat", "trades", "year"];
 const REQUEST_KEYS: Record<DecisionRequest["kind"], string[]> = {
@@ -16,24 +15,6 @@ const REQUEST_KEYS: Record<DecisionRequest["kind"], string[]> = {
   respond: ["kind", "observation", "offer", "proposer", "round", "seat"],
   place: ["kind", "lastYear", "observation", "seat"],
 };
-
-/**
- * A copy of `state` that differs from it only in what `seat` must not know: the money of the other seats, the
- * cards dealt to the other seats (where discarded cards are until they go back), and the order and content of
- * the deck and the order of the bag.
- */
-function withOtherSecrets(state: GameState, seat: number, rng: Rng): GameState {
-  const s = structuredClone(state) as GameState;
-  s.money = s.money.map((m, k) => (k === seat ? m : m + 1000 * (k + 1)));
-  const spare = rng.shuffle([...s.deck]);
-  s.dealt = s.dealt.map((hand, k) => {
-    if (k === seat || hand === null) return hand;
-    return hand.map((lot) => spare.pop() ?? lot);
-  });
-  s.deck = rng.shuffle(s.deck.map((lot) => (lot % LOT_COUNT) + 1));
-  s.bag = rng.shuffle([...s.bag]);
-  return s;
-}
 
 /** Plays a game with random bots, calling `check` before each decision. */
 function playChecking(players: number, seed: number, check: (game: Game, request: DecisionRequest) => void): void {

@@ -32,6 +32,11 @@ giới repo.
   minh ở `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.
   `tests/valuation-golden.test.ts` tái tạo mọi ca của `rules/golden-cases.json` bằng số hữu tỉ chính xác; thêm ca
   chuẩn thì thêm ở harness, không chép số vào test.
+- Bot ở `src/bots/`: `random`, `heuristic`, `parametric`. Heuristic là bot chính sách (`src/bots/policy.ts`) với
+  vector mặc định của `src/bots/params.ts`; parametric là cùng bot đó với vector bất kỳ, nên vector mặc định phải chơi
+  trùng heuristic từng quyết định (`tests/bots.test.ts` kiểm). Thêm tham số thì thêm vào `POLICY_PARAM_SPECS` kèm cận
+  và giá trị mặc định giữ hành vi cũ. Bot không giữ trạng thái giữa các quyết định ngoài cache của hàm thuần trên quan
+  sát. `npm run sim -- --players 4 --bots heuristic,random,random,random --games 500 --seed 3` là phép đo bot heuristic.
 - Plan đang làm: `tu-choi-va-luyen-tap` trên hub, dự án `chinatown` (`evo harness show tu-choi-va-luyen-tap` từ
   harness). Ghi tiến độ bằng `evo harness step` từ harness, kèm `chinatown-lab@<sha>` trong evidence.
 - Tên hàm, biến, comment viết tiếng Anh; giao diện và tài liệu viết tiếng Việt có dấu đầy đủ. Không dùng ký tự middle
