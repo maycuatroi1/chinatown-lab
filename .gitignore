@@ -8,3 +8,5 @@ coverage/
 .env.*
 .evo/
 .evo-run/
+test-results/
+playwright-report/
