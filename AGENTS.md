@@ -22,6 +22,11 @@ giới repo.
   cần Node đặt ở `src/tools/` hoặc `scripts/`.
 - `npm run sim -- --players N --games G --seed S [--bots a,b,...] [--out file]` chạy nhiều ván và báo nước đi bất hợp
   lệ bằng exit 1.
+- Visualizer ở `src/ui/` (Preact, Vite): `npm run dev` mở nó, `npm run test:ui` chạy Playwright ở desktop và 390 px
+  (lần đầu `npx playwright install chromium`). Logic đặt ở `src/ui/model/`, không dùng DOM, test bằng Vitest; component
+  ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Trang không được tải
+  gì từ mạng (không CDN, không font ngoài) vì sẽ được build thành một file HTML chạy offline. Màu là token CSS trong
+  `src/ui/styles.css`, có bản cho theme tối; luật đọc từ `RULES`, không chép vào giao diện.
 - Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá, `src/valuation/` (chạy được trong trình
   duyệt, `tsconfig.browser.json` kiểm); không tính lại giá trị biên, G, W hay vùng giá ở chỗ khác. Công thức và chứng
   minh ở `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.

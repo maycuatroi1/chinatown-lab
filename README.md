@@ -23,11 +23,13 @@ npm test
 | `npm ci` | Cài đúng phiên bản ghi trong `package-lock.json` |
 | `npm run sync-rules` | Chép `spec/rules.json` và `spec/golden-cases.json` của harness vào `rules/` trùng byte, rồi nạp thử bằng bộ kiểm của lab. Không thấy harness thì báo lỗi, exit 1 và không đụng `rules/` |
 | `npm run sync-rules -- --check` | Chỉ so, không ghi; exit 1 khi `rules/` khác harness |
-| `npm run typecheck` | `tsc` chế độ strict, không sinh file; chạy hai lần: `tsconfig.json` cho mọi thứ, `tsconfig.browser.json` cho phần phải chạy được trong trình duyệt (không có kiểu Node) |
+| `npm run typecheck` | `tsc` chế độ strict, không sinh file; chạy ba lần: `tsconfig.json` cho mọi thứ trừ `src/ui`, `tsconfig.browser.json` cho phần phải chạy được trong trình duyệt (không có kiểu Node), `src/ui/tsconfig.json` cho visualizer (có DOM và JSX, không có kiểu Node) |
 | `npm test` | Vitest chạy `tests/**/*.test.ts` |
 | `npm run sim -- --players 4 --games 50 --seed 1` | Chơi nhiều ván giữa các bot, in số ván thắng, tỉ lệ thắng kèm khoảng tin cậy Wilson 95% và điểm trung bình theo ghế. Ván thứ i có seed S + i |
 | `npm run sim -- --players 4 --games 1 --seed 7 --out runs/a.replay.json` | Ghi replay của ván; nhiều ván thì ghi `runs/a-<seed>.replay.json` cho từng ván |
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
+| `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha |
+| `npm run test:ui` | Playwright chạy visualizer trong Chromium ở desktop và 390 px: nạp replay, tua qua mọi pha, so bàn, tiền và điểm cuối với replay. Lần đầu cần `npx playwright install chromium` |
 
 `sync-rules` tìm harness theo thứ tự: `--harness <thư mục>`, biến môi trường `CHINATOWN_HARNESS`, rồi
 `../chinatown-harness`.
@@ -95,6 +97,28 @@ Phần kinh nghiệm là tham số (`valuationParams`): hệ số giá mở 1/4,
 `tests/valuation-golden.test.ts` đọc `rules/golden-cases.json` và tái tạo mọi ca; `tests/valuation-state.test.ts`
 dựng các ca đó trên bàn, so phương án đặt ô với tìm kiếm vét cạn trên ván thật và kiểm tiền suy ra khớp tiền thật.
 
+## Visualizer
+
+`npm run dev` mở trang xem replay (Preact và Vite, mã ở `src/ui/`). Nạp replay bằng nút chọn file hoặc thả file vào
+trang, hoặc mô phỏng một ván ngay trong trình duyệt từ số người, seed và bot (`random` hay một tên mỗi ghế, như
+`--bots` của `npm run sim`); cùng tham số thì ra đúng replay mà `npm run sim` ghi, và nút Lưu replay ghi lại file đó.
+Mỗi replay nạp vào đều được engine phát lại; replay đúng dạng mà không phát lại được vẫn hiện, kèm lý do.
+
+- Tua: nút về đầu, lùi hay tới một năm, lùi hay tới một pha, tự chạy, tới cuối; thanh trượt qua mọi khung (trước khi
+  chia, rồi sau từng pha của từng năm); chip chọn năm (giữ pha) và chip chọn pha trong năm. Phím mũi tên đi từng pha,
+  Shift với mũi tên đi từng năm, Home và End về hai đầu.
+- Bàn: 6 khu và 85 lô vẽ từ lưới trong `rules/rules.json`; lô mang màu chủ, ô cửa hàng hiện mã hai chữ của loại,
+  ô cùng tiệm nối với nhau, tiệm có phần đủ cỡ tô vàng, lô đổi trong pha có viền đứt. Bấm một lô để xem chủ, ô và tiệm.
+- Người chơi: tiền, ô trên tay, số lô, thu nhập năm và tổng. Tiền là bí mật theo spec nên mặc định chỉ hiện tiền của
+  ghế đang chọn ở "Góc nhìn"; nút bên cạnh hiện hoặc ẩn tiền người khác (nhớ trong localStorage khi trình duyệt cho).
+- Thẻ Pha này (thẻ lô được chia và giữ, ô rút, offer, chỗ đặt, thu nhập), Giao dịch (nhật ký offer của năm hoặc cả ván
+  tới lúc đó) và Thu nhập (từng tiệm năm đó, hay dự kiến nếu chưa tính, và thu nhập từng ghế theo năm). Khung cuối hiện
+  kết quả ván.
+- Dùng được ở bề rộng 390 px; màu là token CSS, theo theme sáng hay tối của hệ thống. Trang không tải gì từ mạng.
+
+Phần tính toán của trang (`src/ui/model/`) không đụng DOM nên `npm test` kiểm nó trên Node; `tests/ui/` là test
+Playwright của `npm run test:ui`, chạy `npm run dev` ở cổng 4179.
+
 ## Cấu trúc
 
 ```
@@ -107,6 +131,7 @@ src/replay/     định dạng replay, ghi replay, phát lại
 src/sim/        chạy nhiều ván và thống kê
 src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)
 src/tools/      công cụ chạy trên Node (sync-rules)
+src/ui/         visualizer (Preact): model/ tính từ replay không cần DOM, components/ vẽ; tsconfig riêng có DOM
 scripts/        điểm vào của các lệnh npm
-tests/          test Vitest; tests/fixtures/ giữ replay mẫu
+tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui
 ```
