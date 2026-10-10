@@ -26,6 +26,7 @@ npm test
 | `npm run typecheck` | `tsc` chế độ strict, không sinh file; chạy hai lần: `tsconfig.json` cho mọi thứ, `tsconfig.browser.json` cho phần phải chạy được trong trình duyệt (không có kiểu Node) |
 | `npm test` | Vitest chạy `tests/**/*.test.ts` |
 | `npm run sim -- --players 4 --games 50 --seed 1` | Chơi nhiều ván giữa các bot, in số ván thắng, tỉ lệ thắng kèm khoảng tin cậy Wilson 95% và điểm trung bình theo ghế. Ván thứ i có seed S + i |
+| `npm run sim -- --players 4 --bots heuristic,random,random,random --games 500 --seed 3` | Bot heuristic đấu ba bot ngẫu nhiên; tên bot là `random`, `heuristic`, `parametric` |
 | `npm run sim -- --players 4 --games 1 --seed 7 --out runs/a.replay.json` | Ghi replay của ván; nhiều ván thì ghi `runs/a-<seed>.replay.json` cho từng ván |
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
 
@@ -72,6 +73,33 @@ sự kiện; `tests/fixtures/4p-seed7.replay.json` giữ cho replay cũ vẫn ph
 Repo này sở hữu định dạng replay. Nguồn là zod schema trong `src/replay/schema.ts`; đổi nó thì chạy
 `npm run replay-schema`, rồi `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
 
+## Bot
+
+Ba bot, gọi theo tên trong `--bots` của `npm run sim` (`src/bots/index.ts`):
+
+- `random`: quyết định ngẫu nhiên hợp lệ, là mốc để so.
+- `heuristic`: làm theo quy trình trong `research/chien-thuat-thuong-luong.md` của harness. Mỗi lượt giao dịch nó lập
+  bảng giá trị biên của mọi lô và ô với mọi người (`valueTable`), tìm cơ hội mua, bán, đổi chéo và chuỗi B → mình → C
+  làm bằng một giao dịch ba bên cùng lúc, xếp theo điểm (1 − λ)G/2 (ưu tiên món hoàn tất hay nối tiệm, đổi chéo mà hai
+  bên cùng hoàn tất, cộng λG khi mua để chặn, đấu giá khi hai người cùng cần món của mình), rồi định giá vài cơ hội tốt
+  nhất bằng ΔV chính xác của `valueOffer`: mở ở giới hạn của đối tác cộng 1/4 quãng tới giá chia đôi, mỗi lần cùng
+  thương vụ bị từ chối trong năm thì nhượng thêm về giá chia đôi, năm cuối nhượng nhanh hơn vì món không đặt được sẽ về
+  0. Nhận offer khi W của mình dương. λ theo hạng điểm dự kiến của đối thủ, tiền suy từ lịch sử công khai
+  (`publicMoney`). Khi giữ thẻ lô và khi đặt ô, nó cân quyền chọn của lô trống (Δ × Σ Pr[T ≤ s] trên túi còn lại) và
+  giá trị của cụm lô trống kề nhau; nó để trống một lô khi quyền chọn của lô đáng hơn đặt ô ngay.
+- `parametric`: cùng bot đó (`src/bots/policy.ts`), mọi con số kinh nghiệm lấy từ một vector (`POLICY_PARAM_SPECS`
+  trong `src/bots/params.ts`, mỗi số có cận dưới, cận trên và giá trị mặc định): cách đặt λ, tỉ lệ giá mở, tốc độ và
+  mức nhượng, số lần thử một thương vụ, ngưỡng nhận và ngưỡng đưa offer, mức bán tháo năm cuối, đấu giá, độ hăng chặn,
+  trọng số chuỗi, ưu tiên đổi chéo và hoàn tất tiệm, trọng số quyền chọn và cụm lô, ngưỡng giữ lô chờ. Gọi theo tên
+  thì dùng vector mặc định và chơi trùng `heuristic` từng quyết định; `parametricSeat(name, vector)` và
+  `parsePolicyParams` (vector hoặc object tên: giá trị) cho vector khác.
+
+Bot chỉ nhận `Observation` và không giữ trạng thái giữa các quyết định ngoài cache của hàm thuần trên quan sát, nên
+cùng một yêu cầu luôn cho cùng quyết định. `tests/bots.test.ts` kiểm: mọi bot chơi trọn ván 3, 4, 5 người hợp lệ;
+vector mặc định chơi trùng heuristic; quyết định không đổi khi chỉ phần ẩn đổi (tiền người khác, thẻ chia cho người
+khác, thứ tự chồng thẻ và túi); trên các ca dựng tay theo chien-thuat-thuong-luong.md, giá mở, nhượng, sàn khi trả
+lời, giá bán, chuỗi ba bên, giữ thẻ lô và giữ lô chờ đúng như tính tay.
+
 ## Mô-đun định giá
 
 `src/valuation/` là nơi duy nhất tính giá trị thương vụ; bot heuristic, huấn luyện viên và bài tập đều gọi nó. Công
@@ -104,7 +132,7 @@ rules/          bản sao spec của harness (không sửa tay)
 schemas/        replay.schema.json, sinh từ src/replay/schema.ts
 src/rules/      kiểu Rules, bộ kiểm khi nạp, RULES và GOLDEN_CASES
 src/engine/     engine luật, bộ sinh số có seed, quan sát của bot (chạy được trong trình duyệt)
-src/bots/       bot theo tên (random)
+src/bots/       bot theo tên (random, heuristic, parametric) và vector tham số của bot chính sách
 src/replay/     định dạng replay, ghi replay, phát lại
 src/sim/        chạy nhiều ván và thống kê
 src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)

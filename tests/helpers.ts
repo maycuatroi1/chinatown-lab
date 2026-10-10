@@ -1,5 +1,7 @@
 import { ALL_LOTS, LOT_COUNT, neighboursOf, SHOP_TYPES } from "../src/engine/board.ts";
 import type { Agent, SeatSpec } from "../src/engine/agent.ts";
+import type { GameState } from "../src/engine/observation.ts";
+import type { Rng } from "../src/engine/rng.ts";
 import type { ShopId } from "../src/engine/types.ts";
 import { botSeat } from "../src/bots/index.ts";
 
@@ -72,4 +74,22 @@ export function typeOfSize(size: number): ShopId {
 
 export function range(from: number, to: number): number[] {
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+/**
+ * A copy of `state` that differs from it only in what `seat` must not know: the money of the other seats, the
+ * cards dealt to the other seats (where discarded cards are until they go back), and the order and content of
+ * the deck and the order of the bag.
+ */
+export function withOtherSecrets(state: GameState, seat: number, rng: Rng): GameState {
+  const s = structuredClone(state) as GameState;
+  s.money = s.money.map((m, k) => (k === seat ? m : m + 1000 * (k + 1)));
+  const spare = rng.shuffle([...s.deck]);
+  s.dealt = s.dealt.map((hand, k) => {
+    if (k === seat || hand === null) return hand;
+    return hand.map((lot) => spare.pop() ?? lot);
+  });
+  s.deck = rng.shuffle(s.deck.map((lot) => (lot % LOT_COUNT) + 1));
+  s.bag = rng.shuffle([...s.bag]);
+  return s;
 }
