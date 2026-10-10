@@ -20,6 +20,7 @@ interface ReplayFile {
   result: { money: number[]; score: number[]; rank: number[]; winners: number[] };
 }
 interface RulesFile {
+  players: { min: number; max: number };
   phases: string[];
   years: { count: number };
   starting_money: number;
@@ -117,6 +118,14 @@ async function expectShopIcons(page: Page, state: Snapshot): Promise<void> {
 async function noHorizontalScroll(page: Page): Promise<void> {
   const widths = await page.evaluate<[number, number]>("[document.documentElement.scrollWidth, window.innerWidth]");
   expect(widths[0], "trang không được cuộn ngang").toBeLessThanOrEqual(widths[1]);
+}
+
+/** No table of the page scrolls sideways inside its frame. */
+async function tablesFit(page: Page): Promise<void> {
+  const tables = await page
+    .locator(".table-wrap")
+    .evaluateAll((els) => els.map((el) => [el.scrollWidth, el.clientWidth] as const));
+  for (const [scroll, client] of tables) expect(scroll, "bảng vừa khung, không cuộn ngang bên trong").toBeLessThanOrEqual(client);
 }
 
 async function shot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
@@ -291,6 +300,27 @@ test("theo theme tối của hệ thống; trang và bảng không cuộn ngang"
     .locator(".table-wrap")
     .evaluateAll((els) => els.map((el) => [el.scrollWidth, el.clientWidth] as const));
   for (const [scroll, client] of tables) expect(scroll, "bảng vừa khung, không cuộn ngang bên trong").toBeLessThanOrEqual(client);
+  expect(errors).toEqual([]);
+});
+
+// The widest tables of the viewer: the most seats of the spec, and in every seat the longest bot name of
+// src/bots/index.ts, which the results table writes next to the seat.
+test("đủ số ghế tối đa, tên bot dài nhất: bảng kết quả và bảng thu nhập vừa khung", async ({ page }) => {
+  const errors = watchErrors(page);
+  const players = RULES.players.max;
+  await page.goto(appUrl());
+  await page.getByTestId("sim-players").selectOption(String(players));
+  await page.getByTestId("sim-seed").fill("1");
+  await page.getByTestId("sim-bots").fill("parametric");
+  await page.getByTestId("simulate").click();
+  await expect(page.getByTestId("check-ok")).toBeVisible();
+  await page.getByTestId("last").click();
+  await expect(page.getByTestId("result").locator("tbody tr")).toHaveCount(players);
+  await page.getByTestId("tab-income").click();
+  await expect(page.getByTestId("shop-table")).toBeVisible();
+  await expect(page.getByTestId("income-by-year").locator("thead th")).toHaveCount(players + 1);
+  await noHorizontalScroll(page);
+  await tablesFit(page);
   expect(errors).toEqual([]);
 });
 

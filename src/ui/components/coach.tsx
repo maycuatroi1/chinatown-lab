@@ -7,7 +7,7 @@
 import type { Rational } from "../../valuation/index.ts";
 import { GRADE_LABELS, type CoachReport, type CoachResult } from "../model/coach.ts";
 import { moneyLabel, numberText, seatLabel } from "../model/labels.ts";
-import { SeatTag } from "./common.tsx";
+import { NumberText, SeatTag } from "./common.tsx";
 import { TransferItem } from "./shop-icon.tsx";
 
 const GRADE_TEXT: Readonly<Record<CoachReport["grade"], string>> = {
@@ -265,8 +265,12 @@ export function CoachReportView({ report }: { readonly report: CoachReport }) {
                 </th>
                 <td class="num">{v.cash > 0 ? `+${v.cash}` : v.cash < 0 ? `−${-v.cash}` : "0"}</td>
                 <td class="num">{v.incomeChange > 0 ? `+${v.incomeChange}` : v.incomeChange < 0 ? `−${-v.incomeChange}` : "0"}</td>
-                <td class="num">{numberText(v.delta)}</td>
-                <td class="num">{numberText(v.w)}</td>
+                <td class="num">
+                  <NumberText text={numberText(v.delta)} />
+                </td>
+                <td class="num">
+                  <NumberText text={numberText(v.w)} />
+                </td>
               </tr>
             ))}
           </tbody>

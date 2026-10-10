@@ -89,7 +89,7 @@ export function IncomePanel({ replay, frame, shopsNow, selected, onSelect }: Inc
                         <td>
                           <ShopChip shop={row.shop} />
                         </td>
-                        <td>{split}</td>
+                        <td class="shop-split">{split}</td>
                         <td class="lots">{row.lots.join(", ")}</td>
                         <td class="num">{moneyLabel(row.income)}</td>
                       </tr>
@@ -114,7 +114,7 @@ export function IncomePanel({ replay, frame, shopsNow, selected, onSelect }: Inc
                 {Array.from({ length: players }, (_, seat) => (
                   <th key={seat} scope="col" class={`num ${seatClass(seat)}`}>
                     <span class="swatch inline-swatch" aria-hidden="true" />
-                    {seatLabel(seat)}
+                    <span class="nowrap">{seatLabel(seat)}</span>
                   </th>
                 ))}
               </tr>

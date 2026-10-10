@@ -60,6 +60,14 @@ async function noHorizontalScroll(page: Page): Promise<void> {
   expect(widths[0], "trang không được cuộn ngang").toBeLessThanOrEqual(widths[1]);
 }
 
+/** No table of the page (coach, standings, deals) scrolls sideways inside its frame. */
+async function tablesFit(page: Page): Promise<void> {
+  const tables = await page
+    .locator(".table-wrap")
+    .evaluateAll((els) => els.map((el) => [el.scrollWidth, el.clientWidth] as const));
+  for (const [scroll, client] of tables) expect(scroll, "bảng vừa khung, không cuộn ngang bên trong").toBeLessThanOrEqual(client);
+}
+
 async function shot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   const path = testInfo.outputPath(`${name}-${testInfo.project.name}.png`);
   await page.screenshot({ path, fullPage: true });
@@ -284,6 +292,7 @@ test("chơi trọn một ván với quyết định soạn sẵn; huấn luyện
         for (const [i, t] of offer.transfers.entries()) await addTransfer(page, t, i === 0);
         await expect(page.getByTestId("draft-item")).toHaveCount(offer.transfers.length);
         coached.push(`đề nghị ${await checkCoach(page, obs, offer)}`);
+        await tablesFit(page);
         if (!shotTaken) {
           await noHorizontalScroll(page);
           await shot(page, testInfo, "choi-huan-luyen-vien");
@@ -296,6 +305,7 @@ test("chơi trọn một ván với quyết định soạn sẵn; huấn luyện
         await expect(page.getByTestId("respond-panel")).toHaveAttribute("data-offer", JSON.stringify(r.offer.transfers));
         await expect(page.getByTestId("respond-panel")).toHaveAttribute("data-proposer", String(r.proposer));
         coached.push(`nhận ${await checkCoach(page, obs, r.offer)}`);
+        await tablesFit(page);
         const accept = decision.kind === "respond" && decision.accept;
         await page.getByTestId(accept ? "respond-accept" : "respond-reject").click();
         break;
@@ -356,6 +366,7 @@ test("chơi trọn một ván với quyết định soạn sẵn; huấn luyện
     await expect(missed.nth(i)).toHaveAttribute("data-g", y.missed === null ? "" : String(y.missed.G));
   }
   await noHorizontalScroll(page);
+  await tablesFit(page);
   await shot(page, testInfo, "choi-tong-ket");
 
   // The played game opens in the visualizer, which plays it back through the engine.

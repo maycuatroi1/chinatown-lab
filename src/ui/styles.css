@@ -496,12 +496,20 @@ tr {
   --seat: var(--seat-4);
 }
 
+/* The bot's name moves under the seat's name when a narrow column has no room for both (SeatTag). */
 .seat-tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seat-name {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .swatch {
@@ -613,6 +621,14 @@ tr {
 
 .shop-chip .count {
   font-weight: 700;
+}
+
+/* In a table a narrow column breaks a two-word shop name between its words; the icon stays with the first word. */
+td .shop-label-name,
+th .shop-label-name,
+td .shop-chip-name {
+  white-space: normal;
+  overflow-wrap: normal;
 }
 
 /* ------------------------------------------------------------------ board */
@@ -874,6 +890,11 @@ thead th {
   overflow-wrap: normal;
 }
 
+/* Numbers stay on one line; their headers ("Ô trên bàn", "W ở giá chia đôi") wrap between words like the others. */
+thead th.num {
+  white-space: normal;
+}
+
 th[scope="row"] {
   white-space: nowrap;
 }
@@ -906,9 +927,29 @@ tr.total td {
   white-space: nowrap;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
+/* An exact number and its approximation (NumberText): a narrow column puts "(≈ 12,33)" on a second line. */
+.number-text {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.number-text > span {
+  white-space: nowrap;
+}
+
 td.lots {
   font-variant-numeric: tabular-nums;
   min-width: 5ch;
+}
+
+/* "1/4", "4: 1 đủ + 1" and lot numbers break at spaces only, never inside a number. */
+td.lots,
+td.shop-split {
+  overflow-wrap: normal;
 }
 
 .shops tbody tr {
@@ -1484,6 +1525,8 @@ tr.selected {
 
 .grade {
   display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
   padding: 0 8px;
   border-radius: 999px;
   font-size: 12px;
@@ -1583,4 +1626,93 @@ caption {
 
 .deal-table td {
   font-size: 13px;
+}
+
+/*
+ * Below 640 px a deal is a small card instead of a row of six columns: when it was and its grade, then the items, then
+ * the three numbers, each under its column's name. The header row stays for assistive technology only, and the
+ * label drawn before a number has empty alternative text so it is not read twice.
+ */
+@media (max-width: 639px) {
+  .deal-table,
+  .deal-table tbody,
+  .deal-table caption {
+    display: block;
+  }
+
+  .deal-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .deal-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "when when grade"
+      "items items items"
+      "w fair gap";
+    gap: 4px 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .deal-table tbody tr.total {
+    grid-template-areas:
+      "when when when"
+      "w fair gap";
+  }
+
+  .deal-table td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .deal-table td.num {
+    text-align: left;
+  }
+
+  .deal-table td[data-label]::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  .deal-when {
+    grid-area: when;
+  }
+
+  .deal-items {
+    grid-area: items;
+  }
+
+  .deal-w {
+    grid-area: w;
+  }
+
+  .deal-w-fair {
+    grid-area: fair;
+  }
+
+  .deal-gap {
+    grid-area: gap;
+  }
+
+  .deal-grade {
+    grid-area: grade;
+    text-align: right;
+  }
+
+  .deal-table tr.total .deal-grade {
+    display: none;
+  }
 }
