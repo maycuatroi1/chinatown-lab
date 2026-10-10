@@ -1,12 +1,12 @@
 /**
- * npm run test:ui: the exercises (#bai-tap) in Chromium, at desktop width and at 390 px.
+ * npm run test:ui and test:artifact: the exercises (#bai-tap) in Chromium, at desktop width and at 390 px.
  *
  * Unlike visualizer.spec.ts, these tests run the lab's drill model in Node: the page shows the seed and kind of
  * each question, the test builds the same drill with `generateDrill` and the same Leitner schedule with
  * `nextQuestion` and `recordAnswer`, answers from that, and checks that the page grades, explains and schedules
  * exactly as the model and the valuation module say. A round of ten questions stands in for doing ten by hand.
  */
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { appUrl, expect, test, type Page, type TestInfo } from "./app.ts";
 import { answerText, generateDrill, numberText, type Drill } from "../../src/ui/model/drill.ts";
 import { freshProgress, nextQuestion, recordAnswer, withBase, type DrillProgress } from "../../src/ui/model/leitner.ts";
 
@@ -36,7 +36,7 @@ async function shot(page: Page, testInfo: TestInfo, name: string): Promise<void>
 
 /** Opens the exercises and starts a round from `seed`. */
 async function openDrills(page: Page, seed: number): Promise<void> {
-  await page.goto("/#bai-tap");
+  await page.goto(appUrl("#bai-tap"));
   await expect(page.getByTestId("drills")).toBeVisible();
   await page.getByTestId("drill-seed").fill(String(seed));
   await page.getByTestId("drill-seed-apply").click();
@@ -193,7 +193,7 @@ test("vẫn chạy khi trình duyệt chặn localStorage", async ({ page }) => 
 
 test("chuyển giữa xem replay và bài tập giữ nguyên câu đang làm; seed sai thì báo lỗi", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto(appUrl());
   await expect(page.getByTestId("sim-form")).toBeVisible();
   await expect(page.getByTestId("mode-replay")).toHaveAttribute("aria-current", "page");
   await page.getByTestId("mode-drills").click();

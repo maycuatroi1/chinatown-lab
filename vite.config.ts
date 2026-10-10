@@ -1,6 +1,7 @@
 /**
  * Vite serves the visualizer (src/ui) for npm run dev. The UI is Preact with the automatic JSX runtime; it loads
- * nothing from the network, so a later build can inline it into one offline HTML file.
+ * nothing from the network, and npm run build:artifact (scripts/build-artifact.ts) builds it with this config into
+ * one offline HTML file, dist/chinatown.html.
  */
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";

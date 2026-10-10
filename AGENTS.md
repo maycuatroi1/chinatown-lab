@@ -28,9 +28,15 @@ giới repo.
   mọi số worker; thời gian và mọi thứ phụ thuộc máy ghi vào `timing.json`.
 - Visualizer ở `src/ui/` (Preact, Vite): `npm run dev` mở nó, `npm run test:ui` chạy Playwright ở desktop và 390 px
   (lần đầu `npx playwright install chromium`). Logic đặt ở `src/ui/model/`, không dùng DOM, test bằng Vitest; component
-  ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Trang không được tải
-  gì từ mạng (không CDN, không font ngoài) vì sẽ được build thành một file HTML chạy offline. Màu là token CSS trong
+  ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Màu là token CSS trong
   `src/ui/styles.css`, có bản cho theme tối; luật đọc từ `RULES`, không chép vào giao diện.
+- Trang không được tải gì từ mạng (không CDN, không font ngoài, không fetch) vì `npm run build:artifact` build nó thành
+  `dist/chinatown.html`, một file HTML tự chứa mở thẳng từ đĩa (`scripts/build-artifact.ts`: `vite build` trong bộ
+  nhớ rồi nhúng script và stylesheet bằng `src/tools/artifact.ts`). Lệnh dừng với exit 1 khi bundle có chunk thứ hai
+  hay file không nhúng được, có src hay href ra mạng, có lời gọi mạng, quá 16 MB hay thiếu title.
+  `npm run test:artifact` build rồi chạy các spec của `tests/ui/` trên file đó qua file://, chặn và đánh trượt mọi yêu
+  cầu ra ngoài file (`tests/ui/app.ts`); spec mới mở trang bằng `page.goto(appUrl("#..."))` để chạy được cả hai chế
+  độ. Không đăng file build thành artifact khi người dùng chưa yêu cầu.
 - Bài tập (`#bai-tap`): `src/ui/model/drill.ts` sinh câu theo seed từ ván thật của bot `random`, đáp án và lời giải
   gọi `src/valuation/`; `src/ui/model/leitner.ts` giữ hộp Leitner và thống kê trong localStorage, mọi lần đọc ghi bọc
   try/catch. Đổi cách sinh câu thì cùng seed ra câu khác; test so đáp án với mô-đun định giá trên nhiều seed.

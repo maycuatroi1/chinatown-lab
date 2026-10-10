@@ -45,3 +45,6 @@ jobs:
 
       # Starts npm run dev on port 4179 and drives the visualizer at desktop width and at 390 px.
       - run: npm run test:ui
+
+      # Builds dist/chinatown.html and runs the same specs on it from file://, with every outside request failing.
+      - run: npm run test:artifact

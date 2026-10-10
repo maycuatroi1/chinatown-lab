@@ -34,6 +34,8 @@ npm test
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
 | `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha; `#choi` mở chế độ chơi với bot, `#bai-tap` mở bài tập tính nhanh |
 | `npm run test:ui` | Playwright chạy visualizer trong Chromium ở desktop và 390 px: nạp replay, tua qua mọi pha, so bàn, tiền và điểm cuối với replay. Lần đầu cần `npx playwright install chromium` |
+| `npm run build:artifact` | Build trang (xem replay, chơi với bot, bài tập) thành `dist/chinatown.html`, một file HTML tự chứa mở thẳng từ đĩa, không tải gì từ mạng; in kích thước. Exit 1 khi file còn trỏ ra ngoài, có lời gọi mạng, quá 16 MB hay thiếu title |
+| `npm run test:artifact` | Build như trên rồi chạy các test của `npm run test:ui` trên `dist/chinatown.html` mở qua file://, không server, ở desktop và 390 px; mọi yêu cầu ra ngoài file bị chặn và làm test trượt |
 
 `sync-rules` tìm harness theo thứ tự: `--harness <thư mục>`, biến môi trường `CHINATOWN_HARNESS`, rồi
 `../chinatown-harness`.
@@ -211,6 +213,22 @@ Cùng seed câu hỏi và cùng tiến độ thì ra cùng câu (`generateDrill(
 trong `src/ui/model/leitner.ts`). `tests/drills.test.ts` so đáp án với mô-đun định giá trên câu sinh từ nhiều seed;
 `tests/ui/drills.spec.ts` làm một lượt 10 câu trong trình duyệt.
 
+## File HTML chạy offline
+
+`npm run build:artifact` (`scripts/build-artifact.ts`) chạy `vite build` với `vite.config.ts`, giữ kết quả trong bộ
+nhớ, rồi nhúng script và stylesheet vào HTML (`src/tools/artifact.ts`): ra `dist/chinatown.html`, khoảng 290 KiB,
+chứa trình xem replay, chế độ chơi và bài tập. Chrome không chạy module script nạp từ `file://` nên bundle phải nằm
+trong trang; script nhúng vẫn là module, chạy sau khi trang được đọc xong. Ảnh hay font mà CSS hoặc code import sẽ
+thành data: URL. Lệnh dừng với exit 1 khi bundle có chunk thứ hai hay file không nhúng được, khi trang còn src hay
+href ra mạng hay tới file khác (trừ liên kết văn bản), url() hay @import ra ngoài, lời gọi mạng (fetch,
+XMLHttpRequest, WebSocket, EventSource, sendBeacon), khi file quá 16 MB hay thiếu thẻ title.
+
+`npm run test:artifact` chạy lại các test Playwright của `tests/ui/` trên file đó qua `file://`
+(`playwright.artifact.config.ts`): nạp và tua replay, mô phỏng từ seed và lưu replay, một lượt bài tập có tải lại
+trang, một ván chơi trọn, cả khi localStorage bị chặn. `tests/ui/app.ts` chặn mọi yêu cầu không phải `file:`, `data:`
+hay `blob:` và đánh trượt test có yêu cầu đó. File build chỉ sinh ra ở máy; đăng nó thành artifact là việc riêng, khi
+Bình yêu cầu.
+
 ## Cấu trúc
 
 ```
@@ -225,5 +243,6 @@ src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quy�
 src/tools/      công cụ chạy trên Node (sync-rules, worker thread chơi song song, tuỳ chọn dòng lệnh)
 src/ui/         visualizer, chế độ chơi và bài tập (Preact): model/ tính không cần DOM, components/ vẽ; tsconfig riêng có DOM
 scripts/        điểm vào của các lệnh npm
-tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui
+tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui và test:artifact
+dist/           chinatown.html của npm run build:artifact (không commit)
 ```

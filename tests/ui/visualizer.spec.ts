@@ -1,12 +1,12 @@
 /**
- * npm run test:ui: the visualizer in Chromium, at desktop width and at 390 px (see playwright.config.ts).
+ * npm run test:ui and test:artifact: the visualizer in Chromium, at desktop width and at 390 px.
  *
  * The expected values come from the committed replay fixture and from rules/rules.json read as plain JSON, so
  * these tests do not run the lab's code in Node: what they check is what the page shows.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { appUrl, expect, test, type Page, type TestInfo } from "./app.ts";
 
 interface Snapshot {
   money: number[];
@@ -45,7 +45,7 @@ function watchErrors(page: Page): string[] {
 }
 
 async function loadFixture(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto(appUrl());
   await expect(page.getByRole("heading", { name: "Chinatown Lab" })).toBeVisible();
   await page.getByTestId("file-input").setInputFiles(FIXTURE_PATH);
   await expect(page.getByTestId("check-ok")).toBeVisible();
@@ -126,7 +126,7 @@ test("nạp replay từ file, tua qua mọi pha tới cuối, bàn, tiền và �
 
 test("mô phỏng từ seed trong trình duyệt ra đúng replay mà npm run sim ghi", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto(appUrl());
   await page.getByTestId("sim-players").selectOption(String(FIXTURE.config.players));
   await page.getByTestId("sim-seed").fill(String(FIXTURE.config.seed));
   await page.getByTestId("sim-bots").fill("random");
@@ -223,7 +223,7 @@ test("theo theme tối của hệ thống; trang và bảng không cuộn ngang"
 
 test("file không phải replay thì báo lỗi, không vỡ trang", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/");
+  await page.goto(appUrl());
   await page.getByTestId("file-input").setInputFiles({ name: "hong.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await expect(page.getByTestId("load-error")).toContainText("hong.json");
   await page.getByTestId("file-input").setInputFiles({ name: "rac.json", mimeType: "application/json", buffer: Buffer.from("không phải json") });

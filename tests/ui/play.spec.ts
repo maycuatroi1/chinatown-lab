@@ -1,5 +1,5 @@
 /**
- * npm run test:ui: the play mode (#choi) in Chromium, at desktop width and at 390 px.
+ * npm run test:ui and test:artifact: the play mode (#choi) in Chromium, at desktop width and at 390 px.
  *
  * The test plays a whole game in the page with decisions written in advance (`scripted`), and the same game in
  * Node with the lab's play model: the engine, the bots and the seed make the two games the same as long as the
@@ -9,7 +9,7 @@
  * them; at the end it checks the summary against the model's and opens the game in the replay viewer. This stands
  * in for a game played by hand.
  */
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { appUrl, expect, test, type Page, type TestInfo } from "./app.ts";
 import { MONEY_UNIT, lotTradable, moneyPaidBy, partiesOf } from "../../src/engine/game.ts";
 import type {
   Decision,
@@ -198,7 +198,7 @@ async function checkCoach(page: Page, obs: Observation, offer: Offer): Promise<s
 // ----------------------------------------------------------------------------- driving the page
 
 async function startGame(page: Page, setup: PlaySetup): Promise<void> {
-  await page.goto("/#choi");
+  await page.goto(appUrl("#choi"));
   await expect(page.getByTestId("play-setup")).toBeVisible();
   await page.getByTestId("play-players").selectOption(String(setup.players));
   await page.getByTestId("play-seed").fill(String(setup.seed));
