@@ -4,8 +4,12 @@ Code TypeScript của cụm `chinatown`: engine luật, mô-đun định giá, b
 bài tập tính nhanh. Harness của cụm là `../chinatown-harness`; đọc `CLUSTER.md` ở đó trước khi đổi thứ gì đi qua ranh
 giới repo.
 
+- Dựng và kiểm (Node 22): `npm ci`, `npm run sync-rules` (cần `../chinatown-harness`), `npm run typecheck`,
+  `npm test`. Giữ typecheck và test xanh trước mỗi commit; CI chạy hai lệnh đó trên pull request với bản sao đã
+  commit trong `rules/`.
 - Luật lấy từ `rules/rules.json` và ca chuẩn từ `rules/golden-cases.json`, là bản sao trùng byte của `spec/` trong
-  harness. Không sửa hai file đó ở đây: đổi trong harness rồi `npm run sync-rules`. Không chép hằng số luật vào code.
+  harness. Không sửa hai file đó ở đây: đổi trong harness rồi `npm run sync-rules`. Không chép hằng số luật vào code;
+  đọc `RULES` từ `src/rules/index.ts` (kiểm khi nạp) và `GOLDEN_CASES` từ `src/rules/golden.ts`.
 - Repo này sở hữu định dạng replay (`schemas/replay.schema.json`). Đổi schema thì đổi ở đây trước, rồi chạy
   `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
 - Engine chạy theo seed: cùng seed và cùng bot cho cùng replay. Bot chỉ thấy thông tin người chơi thật thấy; tiền của
