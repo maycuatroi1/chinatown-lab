@@ -1,0 +1,10 @@
+node_modules/
+dist/
+runs/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+.evo/
+.evo-run/
