@@ -230,6 +230,15 @@ trang, một ván chơi trọn, cả khi localStorage bị chặn. `tests/ui/app
 hay `blob:` và đánh trượt test có yêu cầu đó. File build chỉ sinh ra ở máy; đăng nó thành artifact là việc riêng, khi
 Bình yêu cầu.
 
+## Triển khai
+
+Bản web chạy ở https://chinatown.omelet.tech, trên Railway (project `chinatown`, service `web`). `Dockerfile` build
+`dist/chinatown.html` bằng `npm run build:artifact` trong image Node 22 rồi đưa nó thành `index.html` của Caddy
+(`deploy/Caddyfile`, nghe cổng `PORT` mà Railway cấp); `railway.json` chọn builder Dockerfile và kiểm sức khoẻ ở `/`.
+Deploy lại từ thư mục lab bằng `railway up --service web` với project token của project đó. DNS của `omelet.tech`
+nằm ở Cloudflare: `chinatown` là CNAME tới domain Railway của service, kèm bản ghi TXT `_railway-verify.chinatown`.
+Thử image ở máy: `docker build -t chinatown-web . && docker run --rm -e PORT=8080 -p 8080:8080 chinatown-web`.
+
 ## Cấu trúc
 
 ```

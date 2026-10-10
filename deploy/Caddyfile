@@ -1,0 +1,16 @@
+{
+	admin off
+}
+
+# Railway sets PORT; TLS ends at Railway's edge, so Caddy serves plain HTTP.
+:{$PORT:8080} {
+	root * /srv
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cache-Control no-cache
+	}
+	try_files {path} /index.html
+	file_server
+}
