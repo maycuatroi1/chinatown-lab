@@ -15,6 +15,9 @@
     "test:ui": "playwright test",
     "dev": "vite",
     "sim": "tsx scripts/sim.ts",
+    "train": "tsx scripts/train.ts",
+    "tournament": "tsx scripts/tournament.ts",
+    "bench": "tsx scripts/bench.ts",
     "replay-schema": "tsx scripts/replay-schema.ts"
   },
   "devDependencies": {
