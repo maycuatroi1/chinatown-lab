@@ -82,7 +82,9 @@ Từ một trạng thái ván (`positionOf(observation)`, hoặc `buildPosition`
 
 - `seatPlan`: cách đặt ô trên tay lên lô trống của mình cho thu nhập năm cao nhất. Đây là mốc của mọi giá trị biên
   (phương án tốt nhất khi không ký, không phải hiện trạng). Tìm chính xác bằng cách tách lô trống thành các nhóm độc
-  lập rồi ghép theo số ô trên tay; nhóm quá lớn thì dùng phương án tham lam và báo `exact: false`.
+  lập rồi ghép theo số ô trên tay; nhóm quá lớn thì dùng phương án tham lam và báo `exact: false`. Lô trống không kề
+  lô nào của ghế nhận các ô lẻ còn lại mà không qua tìm kiếm. Phương án chỉ phụ thuộc lô của ghế, ô trên các lô đó và
+  tay bài, nên `planPlacement` giữ phương án đã tính trong một cache có giới hạn.
 - `valueTable`, `itemValue`: giá trị biên của mọi lô và ô với mọi người, kể cả lô nối hai cụm. `transferValue`,
   `bestUse`: G của một chuyển giao và người dùng tốt nhất.
 - `valueOffer`, `offerW`: ΔV của mọi người và W của một offer với trọng số λ đều (`uniformWeights`) hoặc theo hạng
