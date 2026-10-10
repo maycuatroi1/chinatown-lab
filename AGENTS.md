@@ -27,6 +27,9 @@ giới repo.
   ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Trang không được tải
   gì từ mạng (không CDN, không font ngoài) vì sẽ được build thành một file HTML chạy offline. Màu là token CSS trong
   `src/ui/styles.css`, có bản cho theme tối; luật đọc từ `RULES`, không chép vào giao diện.
+- Bài tập (`#bai-tap`): `src/ui/model/drill.ts` sinh câu theo seed từ ván thật của bot `random`, đáp án và lời giải
+  gọi `src/valuation/`; `src/ui/model/leitner.ts` giữ hộp Leitner và thống kê trong localStorage, mọi lần đọc ghi bọc
+  try/catch. Đổi cách sinh câu thì cùng seed ra câu khác; test so đáp án với mô-đun định giá trên nhiều seed.
 - Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá, `src/valuation/` (chạy được trong trình
   duyệt, `tsconfig.browser.json` kiểm); không tính lại giá trị biên, G, W hay vùng giá ở chỗ khác. Công thức và chứng
   minh ở `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.

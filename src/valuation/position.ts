@@ -20,7 +20,7 @@ import {
   type ShopId,
 } from "../engine/board.ts";
 import type { GamePhase, GameState } from "../engine/observation.ts";
-import type { LotTransfer, Observation, Offer, TileTransfer, Transfer } from "../engine/types.ts";
+import type { LotTransfer, Observation, Offer, Placement, TileTransfer, Transfer } from "../engine/types.ts";
 import { joinGain, remainingIncomes } from "./income.ts";
 import { DEFAULT_VALUATION_PARAMS, linearRankWeights, type ValuationParams } from "./params.ts";
 import { planPlacement, type Holdings, type PlacementPlan } from "./placement.ts";
@@ -155,6 +155,23 @@ export function applyTransfers(pos: Position, transfers: readonly Transfer[]): P
     }
   }
   return Object.freeze({ ...pos, owner, hands });
+}
+
+/** The position after `seat` places tiles from its hand on its own empty lots, as the placement phase does. */
+export function applyPlacements(pos: Position, seat: number, placements: readonly Placement[]): Position {
+  const shopAt = pos.shopAt.slice();
+  const hands = pos.hands.map((h) => h.slice());
+  const hand = hands[seat];
+  if (hand === undefined) throw new RangeError(`ghế ${seat} không hợp lệ`);
+  for (const p of placements) {
+    if (pos.owner[p.lot] !== seat) throw new RangeError(`ghế ${seat} không giữ lô ${p.lot}`);
+    if (shopAt[p.lot] !== -1) throw new RangeError(`lô ${p.lot} đã có ô`);
+    const i = typeIndex(p.shop);
+    if ((hand[i] ?? 0) < 1) throw new RangeError(`ghế ${seat} không còn ô ${p.shop}`);
+    hand[i] = (hand[i] ?? 0) - 1;
+    shopAt[p.lot] = i;
+  }
+  return Object.freeze({ ...pos, shopAt, hands });
 }
 
 /** R of the position: incomes still to be paid, this year's included before its income phase. */
