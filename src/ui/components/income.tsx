@@ -1,6 +1,7 @@
 /**
  * Income: every shop and what it paid in the frame's year (or, before that year is paid, what it would pay now),
- * and each seat's income by year so far. Picking a shop highlights its lots on the board.
+ * and each seat's income by year so far, with years as rows so the table fits 390 px for five seats. Picking a
+ * shop highlights its lots on the board.
  */
 import type { Replay } from "../../replay/schema.ts";
 import { moneyLabel, seatLabel, shopSize, yearLabel } from "../model/labels.ts";
@@ -108,29 +109,34 @@ export function IncomePanel({ replay, frame, shopsNow, selected, onSelect }: Inc
           <table class="by-year" data-testid="income-by-year">
             <thead>
               <tr>
-                <th scope="col">Ghế</th>
-                {incomes.map((e) => (
-                  <th key={e.year} scope="col" class="num">
-                    {yearLabel(e.year)}
+                <th scope="col">Năm</th>
+                {Array.from({ length: players }, (_, seat) => (
+                  <th key={seat} scope="col" class={`num ${seatClass(seat)}`}>
+                    <span class="swatch inline-swatch" aria-hidden="true" />
+                    {seatLabel(seat)}
                   </th>
                 ))}
-                <th scope="col" class="num">
-                  Tổng
-                </th>
               </tr>
             </thead>
             <tbody>
-              {Array.from({ length: players }, (_, seat) => (
-                <tr key={seat} class={seatClass(seat)}>
-                  <th scope="row">{seatLabel(seat)}</th>
-                  {incomes.map((e) => (
-                    <td key={e.year} class="num">
+              {incomes.map((e) => (
+                <tr key={e.year}>
+                  <th scope="row">{yearLabel(e.year)}</th>
+                  {Array.from({ length: players }, (_, seat) => (
+                    <td key={seat} class="num">
                       {moneyLabel(e.totals[seat] ?? 0)}
                     </td>
                   ))}
-                  <td class="num">{moneyLabel(incomes.reduce((sum, e) => sum + (e.totals[seat] ?? 0), 0))}</td>
                 </tr>
               ))}
+              <tr class="total">
+                <th scope="row">Tổng</th>
+                {Array.from({ length: players }, (_, seat) => (
+                  <td key={seat} class="num">
+                    {moneyLabel(incomes.reduce((sum, e) => sum + (e.totals[seat] ?? 0), 0))}
+                  </td>
+                ))}
+              </tr>
             </tbody>
           </table>
         </div>

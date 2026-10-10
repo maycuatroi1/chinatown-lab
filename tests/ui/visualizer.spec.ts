@@ -185,7 +185,8 @@ test("tua theo năm, theo phím, theo chip và tự chạy; ẩn hiện tiền n
 
   await page.getByTestId("tab-income").click();
   await expect(page.getByTestId("shop-table")).toBeVisible();
-  await expect(page.getByTestId("income-by-year").locator("tbody tr")).toHaveCount(FIXTURE.config.players);
+  await expect(page.getByTestId("income-by-year").locator("thead th")).toHaveCount(FIXTURE.config.players + 1);
+  await expect(page.getByTestId("income-by-year").locator("tbody tr")).toHaveCount(4 + 1);
   await page.getByTestId("tab-trades").click();
   await expect(page.getByTestId("trade-list")).toBeVisible();
 
@@ -201,7 +202,7 @@ test("tua theo năm, theo phím, theo chip và tự chạy; ẩn hiện tiền n
   expect(errors).toEqual([]);
 });
 
-test("theo theme tối của hệ thống và không cuộn ngang", async ({ page }) => {
+test("theo theme tối của hệ thống; trang và bảng không cuộn ngang", async ({ page }) => {
   const errors = watchErrors(page);
   await page.emulateMedia({ colorScheme: "light" });
   await loadFixture(page);
@@ -211,7 +212,12 @@ test("theo theme tối của hệ thống và không cuộn ngang", async ({ pag
   const dark = await background();
   expect(dark).not.toBe(light);
   await page.getByTestId("last").click();
+  await page.getByTestId("tab-income").click();
   await noHorizontalScroll(page);
+  const tables = await page
+    .locator(".table-wrap")
+    .evaluateAll((els) => els.map((el) => [el.scrollWidth, el.clientWidth] as const));
+  for (const [scroll, client] of tables) expect(scroll, "bảng vừa khung, không cuộn ngang bên trong").toBeLessThanOrEqual(client);
   expect(errors).toEqual([]);
 });
 

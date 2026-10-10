@@ -809,6 +809,34 @@ thead th {
   font-size: 12px;
   color: var(--ink-muted);
   font-weight: 600;
+  /* Headers wrap between words only; the body's overflow-wrap: anywhere would split "Hạng" at 390 px. */
+  overflow-wrap: normal;
+}
+
+th[scope="row"] {
+  white-space: nowrap;
+}
+
+.by-year {
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  th,
+  td {
+    padding: 6px 4px;
+  }
+}
+
+.inline-swatch {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+tr.total th,
+tr.total td {
+  font-weight: 700;
 }
 
 .num {
