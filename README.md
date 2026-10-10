@@ -29,7 +29,7 @@ npm test
 | `npm run sim -- --players 4 --bots heuristic,random,random,random --games 500 --seed 3` | Bot heuristic đấu ba bot ngẫu nhiên; tên bot là `random`, `heuristic`, `parametric` |
 | `npm run sim -- --players 4 --games 1 --seed 7 --out runs/a.replay.json` | Ghi replay của ván; nhiều ván thì ghi `runs/a-<seed>.replay.json` cho từng ván |
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
-| `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha |
+| `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha; `#bai-tap` mở bài tập tính nhanh |
 | `npm run test:ui` | Playwright chạy visualizer trong Chromium ở desktop và 390 px: nạp replay, tua qua mọi pha, so bàn, tiền và điểm cuối với replay. Lần đầu cần `npx playwright install chromium` |
 
 `sync-rules` tìm harness theo thứ tự: `--harness <thư mục>`, biến môi trường `CHINATOWN_HARNESS`, rồi
@@ -149,6 +149,23 @@ Mỗi replay nạp vào đều được engine phát lại; replay đúng dạng
 Phần tính toán của trang (`src/ui/model/`) không đụng DOM nên `npm test` kiểm nó trên Node; `tests/ui/` là test
 Playwright của `npm run test:ui`, chạy `npm run dev` ở cổng 4179.
 
+## Bài tập tính nhanh
+
+Nút Bài tập ở đầu trang (địa chỉ `#bai-tap`) mở chế độ luyện tính nhanh. Mỗi câu lấy từ một ván thật: seed của câu
+chọn số người, seed ván và một năm, engine chơi ván đó với bot `random` (đúng ván `npm run sim` chơi với seed ván ghi
+ở đầu câu) tới lượt giao dịch đầu năm hoặc pha đặt ô, rồi hỏi một trong bảy loại: giá trị biên của một lô hay một ô
+với một ghế, G của một chuyển giao, sàn, trần, giá chia đôi, giá mở của một thương vụ (λ đều), và lô tốt nhất cho
+một ô khi các ô còn lại cũng đặt tốt nhất. Đáp án và từng bước của lời giải lấy từ `src/valuation/`; giá đúng khi lệch
+không quá 1/2 nghìn đô, giá trị biên và G phải đúng số. Câu ưu tiên món nối hay hoàn tất tiệm và chỉ hỏi về ghế có tay
+bài vừa sức tính nhẩm (tối đa 8 ô trên tay và 6 lô trống).
+
+Mỗi câu bấm giờ; sau khi trả lời trang chấm, hiện đáp án và lời giải. Lượt có 10 câu. Hộp Leitner theo loại câu: đúng
+thì lên một hộp, sai thì về hộp 1 và câu sai được hỏi lại; hộp b lặp sau 2, 4, 8, 16, 32 câu. Độ chính xác, thời gian
+trung bình và hộp của từng loại lưu trong localStorage; trình duyệt chặn thì vẫn chạy, tiến độ giữ tới khi đóng trang.
+Cùng seed câu hỏi và cùng tiến độ thì ra cùng câu (`generateDrill(seed, kind)` trong `src/ui/model/drill.ts`, lịch
+trong `src/ui/model/leitner.ts`). `tests/drills.test.ts` so đáp án với mô-đun định giá trên câu sinh từ nhiều seed;
+`tests/ui/drills.spec.ts` làm một lượt 10 câu trong trình duyệt.
+
 ## Cấu trúc
 
 ```
@@ -161,7 +178,7 @@ src/replay/     định dạng replay, ghi replay, phát lại
 src/sim/        chạy nhiều ván và thống kê
 src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)
 src/tools/      công cụ chạy trên Node (sync-rules)
-src/ui/         visualizer (Preact): model/ tính từ replay không cần DOM, components/ vẽ; tsconfig riêng có DOM
+src/ui/         visualizer và bài tập (Preact): model/ tính không cần DOM, components/ vẽ; tsconfig riêng có DOM
 scripts/        điểm vào của các lệnh npm
 tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui
 ```

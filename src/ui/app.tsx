@@ -1,10 +1,13 @@
 /**
- * The replay visualizer: load or simulate a replay, step through it by phase and year, and read the board, the
- * seats, the events of each phase, the trade log and the income of every shop.
+ * The page shell and its modes, picked by the URL hash so they also work from a file opened from disk. The replay
+ * visualizer (#xem, the default): load or simulate a replay, step through it by phase and year, and read the board,
+ * the seats, the events of each phase, the trade log and the income of every shop. The exercises (#bai-tap): see
+ * components/drills.tsx.
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { RULES } from "../rules/index.ts";
 import { Board, LotInspector } from "./components/board.tsx";
+import { DrillsMode } from "./components/drills.tsx";
 import { IncomePanel, shopKey, type ShopRow } from "./components/income.tsx";
 import { Loader, readReplayFile } from "./components/loader.tsx";
 import { PhasePanel } from "./components/phase.tsx";
@@ -25,7 +28,30 @@ const TABS: readonly { readonly id: Tab; readonly label: string }[] = [
 ];
 const PLAY_INTERVAL_MS = 900;
 
+type Mode = "replay" | "drills";
+const MODES: readonly { readonly id: Mode; readonly hash: string; readonly label: string; readonly about: string }[] = [
+  {
+    id: "replay",
+    hash: "#xem",
+    label: "Xem replay",
+    about: "Xem lại ván: nạp replay hoặc mô phỏng từ seed bằng chính engine của lab.",
+  },
+  {
+    id: "drills",
+    hash: "#bai-tap",
+    label: "Bài tập",
+    about: "Bài tập tính nhanh trên trạng thái ván thật: giá trị biên, G, sàn, trần, giá chia đôi, giá mở, chỗ đặt ô.",
+  },
+];
+
+function modeOfHash(hash: string): Mode {
+  return MODES.find((m) => m.hash === hash)?.id ?? "replay";
+}
+
 export function App() {
+  const [mode, setMode] = useState<Mode>(() => modeOfHash(globalThis.location?.hash ?? ""));
+  // The exercises stay mounted once opened, so a round and its timer survive a look at a replay.
+  const [drillsOpened, setDrillsOpened] = useState(mode === "drills");
   const [loaded, setLoaded] = useState<LoadedReplay | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
@@ -69,16 +95,26 @@ export function App() {
     return () => clearTimeout(timer);
   }, [playing, index, last]);
 
+  useEffect(() => {
+    const onHash = () => {
+      const next = modeOfHash(window.location.hash);
+      setMode(next);
+      if (next === "drills") setDrillsOpened(true);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   // Window listeners are registered once and read the latest render through this ref: a key pressed right after a
   // render must not see the frame of the render before (effects re-run only after paint).
-  const latest = useRef({ frames, index: frame?.index ?? 0, last, onLoaded });
-  latest.current = { frames, index: frame?.index ?? 0, last, onLoaded };
+  const latest = useRef({ frames, index: frame?.index ?? 0, last, onLoaded, mode });
+  latest.current = { frames, index: frame?.index ?? 0, last, onLoaded, mode };
 
   // Keyboard: arrows step by phase, shift+arrows by year, Home and End jump to the ends.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const { frames: all, index: at, last: end } = latest.current;
-      if (all.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+      const { frames: all, index: at, last: end, mode: now } = latest.current;
+      if (now !== "replay" || all.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       if (target !== null && target.closest("input, select, textarea, [contenteditable]") !== null) return;
       let next: number | null = null;
@@ -105,6 +141,8 @@ export function App() {
       const file = event.dataTransfer?.files[0];
       if (file === undefined) return;
       event.preventDefault();
+      // A replay dropped on the exercises opens in the visualizer.
+      if (latest.current.mode !== "replay") window.location.hash = "#xem";
       readReplayFile(file).then(
         (next) => latest.current.onLoaded(next),
         (err: unknown) => setError(err instanceof Error ? err.message : String(err)),
@@ -142,12 +180,30 @@ export function App() {
       <header class="top">
         <div class="brand">
           <h1>Chinatown Lab</h1>
-          <p class="muted">Xem lại ván: nạp replay hoặc mô phỏng từ seed bằng chính engine của lab.</p>
+          <nav class="modes" aria-label="Chế độ">
+            {MODES.map((m) => (
+              <a
+                key={m.id}
+                href={m.hash}
+                class="mode-link"
+                aria-current={mode === m.id ? "page" : undefined}
+                data-testid={`mode-${m.id}`}
+              >
+                {m.label}
+              </a>
+            ))}
+          </nav>
+          <p class="muted">{MODES.find((m) => m.id === mode)?.about}</p>
         </div>
-        <Loader loaded={loaded} error={error} onLoaded={onLoaded} onError={setError} />
+        {mode === "replay" ? <Loader loaded={loaded} error={error} onLoaded={onLoaded} onError={setError} /> : null}
       </header>
 
-      {loaded === null || frame === undefined ? (
+      {drillsOpened ? (
+        <div hidden={mode !== "drills"}>
+          <DrillsMode active={mode === "drills"} />
+        </div>
+      ) : null}
+      {mode !== "replay" ? null : loaded === null || frame === undefined ? (
         <main class="empty">
           <p>
             Chưa có replay. Chọn một file <code>*.replay.json</code> (ví dụ do <code>npm run sim -- --out</code> ghi), hoặc

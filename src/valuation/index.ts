@@ -53,6 +53,7 @@ export {
   type ValuationParamsInput,
 } from "./params.ts";
 export {
+  applyPlacements,
   applyTransfers,
   bestUse,
   blockOf,

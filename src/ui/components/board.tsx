@@ -17,8 +17,11 @@ const ROWS = Math.max(...RULES.board.districts.map((d) => d.grid.length));
 /** Tile inside a cell. */
 const TILE = { x: 7, y: 14, w: 34, h: 28 } as const;
 
+/** What the board draws: owner and tile of every lot, index lot - 1. */
+export type BoardState = Pick<ReplaySnapshot, "owner" | "shop">;
+
 export interface BoardProps {
-  readonly state: ReplaySnapshot;
+  readonly state: BoardState;
   readonly shops: readonly Shop[];
   readonly changed: ReadonlySet<number>;
   /** Lots drawn with the highlight ring: the selected lot's shop, or a shop picked in the income table. */
@@ -151,7 +154,7 @@ export function LotInspector({
   changed,
 }: {
   readonly lot: number | null;
-  readonly state: ReplaySnapshot;
+  readonly state: BoardState;
   readonly shops: readonly Shop[];
   readonly changed: ReadonlySet<number>;
 }) {
