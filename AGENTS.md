@@ -5,15 +5,17 @@ bài tập tính nhanh. Harness của cụm là `../chinatown-harness`; đọc `
 giới repo.
 
 - Dựng và kiểm (Node 22): `npm ci`, `npm run sync-rules` (cần `../chinatown-harness`), `npm run typecheck`,
-  `npm test`. Giữ typecheck và test xanh trước mỗi commit; CI chạy hai lệnh đó trên pull request với bản sao đã
-  commit trong `rules/`.
+  `npm test`. Giữ typecheck và test xanh trước mỗi commit. CI (`.github/workflows/ci.yml`, mỗi pull request) chạy
+  hai lệnh đó với bản sao đã commit trong `rules/` ở job `check`, và `npm run test:ui`, `npm run test:artifact` ở job
+  `ui`.
 - Luật lấy từ `rules/rules.json` và ca chuẩn từ `rules/golden-cases.json`, là bản sao trùng byte của `spec/` trong
   harness. Không sửa hai file đó ở đây: đổi trong harness rồi `npm run sync-rules`. Không chép hằng số luật vào code;
   đọc `RULES` từ `src/rules/index.ts` (kiểm khi nạp) và `GOLDEN_CASES` từ `src/rules/golden.ts`.
 - Repo này sở hữu định dạng replay (`schemas/replay.schema.json`). Nguồn là zod schema trong `src/replay/schema.ts`:
   đổi ở đó, chạy `npm run replay-schema` để sinh lại file JSON Schema, rồi chạy `python3 scripts/verify_seams.py`
-  trong harness để kiểm replay đang lưu ở `research/`. Đổi engine làm `tests/fixtures/4p-seed7.replay.json` không phát
-  lại được nghĩa là replay cũ hỏng; chỉ ghi lại fixture khi chủ ý đổi định dạng hay luật.
+  trong harness: nó kiểm file JSON Schema, `tests/fixtures/*.replay.json` và replay đang lưu ở `research/`. Đổi
+  engine làm `tests/fixtures/4p-seed7.replay.json` không phát lại được nghĩa là replay cũ hỏng; chỉ ghi lại fixture
+  khi chủ ý đổi định dạng hay luật.
 - Engine chạy theo seed: cùng seed và cùng bot cho cùng replay, trùng byte. Mọi ngẫu nhiên đi qua `Rng` của
   `src/engine/rng.ts`; không dùng `Math.random` hay thời gian trong engine và bot. Bot chỉ thấy `Observation`; tiền
   của người khác và thẻ đã bỏ là thông tin ẩn.
@@ -23,9 +25,10 @@ giới repo.
 - `npm run sim -- --players N --games G --seed S [--bots a,b,...] [--out file]` chạy nhiều ván và báo nước đi bất hợp
   lệ bằng exit 1.
 - `npm run train` (self-play tiến hoá tham số), `npm run tournament` (đấu giải xoay ghế) và `npm run bench` (ván mỗi
-  giây). Lõi ở `src/sim/evolve.ts` và `src/sim/tournament.ts`, chạy được trong trình duyệt; worker thread ở
-  `src/tools/pool.ts`. Kết quả vào `runs/` (không commit). `summary.json` phải trùng byte khi cùng tham số và seed, với
-  mọi số worker; thời gian và mọi thứ phụ thuộc máy ghi vào `timing.json`.
+  giây); lệnh mẫu kèm tham số ở `README.md`, mọi tuỳ chọn ở `-- --help`. Lõi ở `src/sim/evolve.ts` và
+  `src/sim/tournament.ts`, chạy được trong trình duyệt; worker thread ở `src/tools/pool.ts`. Kết quả vào `runs/` (không
+  commit). `summary.json` phải trùng byte khi cùng tham số và seed, với mọi số worker; thời gian và mọi thứ phụ thuộc
+  máy ghi vào `timing.json`.
 - Visualizer ở `src/ui/` (Preact, Vite): `npm run dev` mở nó, `npm run test:ui` chạy Playwright ở desktop và 390 px
   (lần đầu `npx playwright install chromium`). Logic đặt ở `src/ui/model/`, không dùng DOM, test bằng Vitest; component
   ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Màu là token CSS trong

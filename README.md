@@ -43,9 +43,9 @@ npm test
 ## Luật trong code
 
 `rules/` là bản sao đã commit của `spec/` trong harness. Không sửa tay: đổi luật trong harness theo `spec/README.md`
-ở đó, rồi `npm run sync-rules` ở đây. CI (GitHub Actions, mỗi pull request) không có harness bên cạnh nên chạy
-typecheck và test trên bản sao đã commit; `python3 scripts/verify_seams.py` trong harness kiểm hai bản sao trùng byte
-với `spec/`.
+ở đó, rồi `npm run sync-rules` ở đây. CI (GitHub Actions, `.github/workflows/ci.yml`, mỗi pull request) không có
+harness bên cạnh nên job `check` chạy typecheck và test trên bản sao đã commit; job `ui` chạy `npm run test:ui` và
+`npm run test:artifact`. `python3 scripts/verify_seams.py` trong harness kiểm hai bản sao trùng byte với `spec/`.
 
 Code đọc luật qua `src/rules/`, không chép hằng số luật vào code:
 
@@ -78,7 +78,8 @@ trạng thái bàn sau mỗi pha và kết quả. `replayGame` chạy lại engi
 sự kiện; `tests/fixtures/4p-seed7.replay.json` giữ cho replay cũ vẫn phát lại được.
 
 Repo này sở hữu định dạng replay. Nguồn là zod schema trong `src/replay/schema.ts`; đổi nó thì chạy
-`npm run replay-schema`, rồi `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
+`npm run replay-schema`, rồi `python3 scripts/verify_seams.py` trong harness: nó kiểm file JSON Schema (draft 2020-12),
+`tests/fixtures/*.replay.json` và replay đang lưu ở `research/` theo schema đó.
 
 ## Bot
 
