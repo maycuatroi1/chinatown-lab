@@ -1201,3 +1201,294 @@ tr.selected {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ------------------------------------------------------------------ play */
+
+.play {
+  display: grid;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+/* Narrow: board, then the decision and the coach, then the seats. Wide: board and seats left, decision right. */
+.play-layout {
+  display: grid;
+  gap: 16px;
+  grid-template-areas: "board" "side" "seats";
+}
+
+.play-board {
+  grid-area: board;
+  min-width: 0;
+}
+
+.play-seats {
+  grid-area: seats;
+  min-width: 0;
+}
+
+.play-side {
+  grid-area: side;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+
+@media (min-width: 1000px) {
+  .play-layout {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "board side" "seats side";
+    align-items: start;
+  }
+}
+
+.play-status {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.play-status strong {
+  font-size: 17px;
+}
+
+.setup-form label {
+  min-width: 0;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.panel-head .action-row {
+  margin-top: 0;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.composer-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.composer-form label {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  min-width: 0;
+}
+
+.composer-form select,
+.composer-form input,
+.place-table select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+
+.composer-form .button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .composer-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.draft-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.draft-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-button {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keep-chips .chip {
+  min-height: 40px;
+}
+
+.key-focus {
+  border: 3px solid var(--focus);
+}
+
+.coach {
+  border-color: var(--line-strong);
+}
+
+.coach-report {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.coach-verdict {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 4px solid var(--line-strong);
+  background: var(--surface-2);
+}
+
+.coach-report.grade-good .coach-verdict {
+  border-left-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.coach-report.grade-fair .coach-verdict {
+  border-left-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.coach-report.grade-bad .coach-verdict {
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+
+.grade {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 1px solid currentColor;
+}
+
+.grade-good .grade,
+.grade.grade-good {
+  color: var(--ok);
+}
+
+.grade-fair .grade,
+.grade.grade-fair {
+  color: var(--warn);
+}
+
+.grade-bad .grade,
+.grade.grade-bad {
+  color: var(--bad);
+}
+
+.coach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.coach-grid dt {
+  color: var(--ink-muted);
+}
+
+.coach-grid dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.coach-prices {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.coach-prices p {
+  margin: 0;
+}
+
+caption {
+  text-align: left;
+  padding: 0 0 4px;
+}
+
+.coach-items th[scope="row"],
+.coach-parties th[scope="row"] {
+  white-space: normal;
+  font-weight: 400;
+}
+
+.coach-history {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.coach-history summary {
+  cursor: pointer;
+}
+
+.coach-history details[open] {
+  padding-bottom: 8px;
+}
+
+.transfers.compact {
+  margin: 0;
+}
+
+.missed-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.play-summary {
+  display: grid;
+  gap: 16px;
+}
+
+.deal-table td {
+  font-size: 13px;
+}

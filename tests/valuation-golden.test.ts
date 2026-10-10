@@ -194,6 +194,16 @@ describe("chain trade", () => {
     }
   });
 
+  it("at p1Equal and p2Equal the three gain the same W, a third of the total", () => {
+    for (const c of G.chain_trade.cases) {
+      const chain = chainTrade(c.b, c.c, c.u, c.lambda);
+      const share = chain.totalW.div(3);
+      const p1 = chain.p1Equal;
+      const p2 = chain.p2Equal;
+      expect(chain.wA(p1, p2).eq(share) && chain.wB(p1).eq(share) && chain.wC(p2).eq(share)).toBe(true);
+    }
+  });
+
   it("the coalition total (N - m)/(N - 1) G is the sum of the members' W with uniform weights", () => {
     for (const c of G.chain_trade.cases) {
       const chain = chainTrade(c.b, c.c, c.u, c.lambda);

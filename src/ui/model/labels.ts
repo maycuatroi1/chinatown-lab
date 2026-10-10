@@ -1,10 +1,11 @@
 /**
- * Text the visualizer shows for rule values: phases, years, seats, shop types, money and transfers. Rule values
- * come from `RULES`; only the Vietnamese wording lives here. Pure: no DOM, so Node tests cover it.
+ * Text the visualizer shows for rule values: phases, years, seats, shop types, money, exact numbers and transfers.
+ * Rule values come from `RULES`; only the Vietnamese wording lives here. Pure: no DOM, so Node tests cover it.
  */
 import { RULES, type Phase } from "../../rules/index.ts";
 import { SHOP_IDS, shopIndex, shopType, type ShopId } from "../../engine/board.ts";
 import type { Transfer } from "../../engine/types.ts";
+import type { Rational } from "../../valuation/rational.ts";
 
 /** Phases as the visualizer names them. A Record over `Phase`, so a phase added to the spec fails typecheck here. */
 export const PHASE_LABELS: Readonly<Record<Phase, string>> = Object.freeze({
@@ -34,6 +35,12 @@ export function seatLabel(seat: number): string {
 /** Money in the spec unit (thousand dollars). */
 export function moneyLabel(amount: number): string {
   return `$${amount}k`;
+}
+
+/** An exact value as the pages write it: "80", or "280/3 (≈ 93,33)" for a fraction. */
+export function numberText(value: Rational): string {
+  if (value.isInteger()) return value.toString();
+  return `${value.toString()} (≈ ${value.toNumber().toFixed(2).replace(".", ",")})`;
 }
 
 /** What unplaced tiles and empty lots are worth at the end of the game, by the spec. */

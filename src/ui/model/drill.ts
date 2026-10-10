@@ -31,7 +31,7 @@ import {
   type Position,
   type Role,
 } from "../../valuation/index.ts";
-import { phaseLabel, seatLabel, shopName, yearLabel } from "./labels.ts";
+import { numberText, phaseLabel, seatLabel, shopName, yearLabel } from "./labels.ts";
 
 // ----------------------------------------------------------------------------- kinds
 
@@ -272,11 +272,7 @@ export function answerText(drill: Drill): string {
   return `${numberText(answer.value)} ${answer.unit === "perYear" ? "nghìn đô mỗi năm" : "nghìn đô"}`;
 }
 
-/** "80", or "280/3 (≈ 93,33)" for a fraction. */
-export function numberText(value: Rational): string {
-  if (value.isInteger()) return value.toString();
-  return `${value.toString()} (≈ ${value.toNumber().toFixed(2).replace(".", ",")})`;
-}
+export { numberText };
 
 // ----------------------------------------------------------------------------- text helpers
 
