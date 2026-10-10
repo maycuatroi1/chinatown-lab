@@ -167,8 +167,17 @@ Mỗi replay nạp vào đều được engine phát lại; replay đúng dạng
 - Tua: nút về đầu, lùi hay tới một năm, lùi hay tới một pha, tự chạy, tới cuối; thanh trượt qua mọi khung (trước khi
   chia, rồi sau từng pha của từng năm); chip chọn năm (giữ pha) và chip chọn pha trong năm. Phím mũi tên đi từng pha,
   Shift với mũi tên đi từng năm, Home và End về hai đầu.
-- Bàn: 6 khu và 85 lô vẽ từ lưới trong `rules/rules.json`; lô mang màu chủ, ô cửa hàng hiện mã hai chữ của loại,
+- Bàn: 6 khu và 85 lô vẽ từ lưới trong `rules/rules.json`; lô mang màu chủ, ô cửa hàng hiện biểu tượng của loại,
   ô cùng tiệm nối với nhau, tiệm có phần đủ cỡ tô vàng, lô đổi trong pha có viền đứt. Bấm một lô để xem chủ, ô và tiệm.
+  Mục "Biểu tượng 12 loại tiệm" dưới bàn liệt kê biểu tượng, tên và cỡ đủ của từng loại; trang nhớ mục đó đang mở hay
+  đóng trong localStorage.
+- Biểu tượng loại tiệm: hình vẽ riêng cho lab (`src/ui/model/shop-icons.ts`, theo id trong spec), không lấy từ hình
+  của board game, một màu theo theme, nhúng thẳng vào trang bằng SVG. Photo là máy ảnh, Tea House ấm trà, Sea Food
+  con cua, Jewellery viên kim cương, Tropical Fish cá thần tiên có sọc, Florist bông hoa, Take Out hộp giấy đựng đồ ăn
+  có quai, Laundry máy giặt, Dim Sum hai bánh bao trong xửng hấp, Antiques bình gốm hai quai, Factory nhà máy có ống
+  khói, Restaurant bát mì và đôi đũa. Bàn, ô trên tay, offer, bộ soạn offer, chỗ đặt ô, bảng thu nhập, huấn luyện
+  viên và bài tập dùng chung các biểu tượng này (`src/ui/components/shop-icon.tsx`). Mỗi biểu tượng là một ảnh có
+  tên loại làm tên truy cập và tooltip. Loại tiệm mới trong spec mà chưa có hình thì hiện mặt tiền cửa hàng.
 - Người chơi: tiền, ô trên tay, số lô, thu nhập năm và tổng. Tiền là bí mật theo spec nên mặc định chỉ hiện tiền của
   ghế đang chọn ở "Góc nhìn"; nút bên cạnh hiện hoặc ẩn tiền người khác (nhớ trong localStorage khi trình duyệt cho).
 - Thẻ Pha này (thẻ lô được chia và giữ, ô rút, offer, chỗ đặt, thu nhập), Giao dịch (nhật ký offer của năm hoặc cả ván
@@ -217,7 +226,7 @@ trong `src/ui/model/leitner.ts`). `tests/drills.test.ts` so đáp án với mô-
 ## File HTML chạy offline
 
 `npm run build:artifact` (`scripts/build-artifact.ts`) chạy `vite build` với `vite.config.ts`, giữ kết quả trong bộ
-nhớ, rồi nhúng script và stylesheet vào HTML (`src/tools/artifact.ts`): ra `dist/chinatown.html`, khoảng 290 KiB,
+nhớ, rồi nhúng script và stylesheet vào HTML (`src/tools/artifact.ts`): ra `dist/chinatown.html`, khoảng 295 KiB,
 chứa trình xem replay, chế độ chơi và bài tập. Chrome không chạy module script nạp từ `file://` nên bundle phải nằm
 trong trang; script nhúng vẫn là module, chạy sau khi trang được đọc xong. Ảnh hay font mà CSS hoặc code import sẽ
 thành data: URL. Lệnh dừng với exit 1 khi bundle có chunk thứ hai hay file không nhúng được, khi trang còn src hay

@@ -91,6 +91,18 @@ export type DrillTask =
       readonly role: Role;
     };
 
+/** The tile type a drill asks about, if it asks about a tile, for its icon next to the question. */
+export function drillShop(task: DrillTask): ShopId | null {
+  switch (task.kind) {
+    case "placement":
+      return task.shop;
+    case "surplus":
+      return task.transfer.kind === "tile" ? task.transfer.shop : null;
+    default:
+      return task.item.kind === "tile" ? task.item.shop : null;
+  }
+}
+
 export type DrillAnswer =
   | {
       readonly type: "number";

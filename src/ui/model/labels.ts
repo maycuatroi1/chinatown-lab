@@ -1,9 +1,10 @@
 /**
  * Text the visualizer shows for rule values: phases, years, seats, shop types, money, exact numbers and transfers.
+ * Shop types are drawn as icons (`shop-icons.ts`); their names here are the accessible names and tooltips.
  * Rule values come from `RULES`; only the Vietnamese wording lives here. Pure: no DOM, so Node tests cover it.
  */
 import { RULES, type Phase } from "../../rules/index.ts";
-import { SHOP_IDS, shopIndex, shopType, type ShopId } from "../../engine/board.ts";
+import { shopIndex, shopType, type ShopId } from "../../engine/board.ts";
 import type { Transfer } from "../../engine/types.ts";
 import type { Rational } from "../../valuation/rational.ts";
 
@@ -54,36 +55,6 @@ export function shopName(id: ShopId): string {
   return shopIndex(id) < 0 ? id : shopType(id).name;
 }
 
-/**
- * Two-letter codes for the shop types: the initials of a name of several words (Tea House: TH), else the first
- * two letters (Photo: PH). A code already taken falls back to longer prefixes of the id, so every type gets its
- * own code whatever names the spec uses.
- */
-function buildShopCodes(): ReadonlyMap<ShopId, string> {
-  const codes = new Map<ShopId, string>();
-  const taken = new Set<string>();
-  for (const id of SHOP_IDS) {
-    const words = shopType(id).name.split(/\s+/).filter((w) => w.length > 0);
-    const compact = id.replace(/_/g, "");
-    const candidates = [
-      words.length > 1 ? words.map((w) => w[0]).join("") : (words[0] ?? id).slice(0, 2),
-      compact.slice(0, 3),
-      compact,
-    ].map((c) => c.toUpperCase());
-    let code = candidates.find((c) => c.length > 0 && !taken.has(c));
-    for (let n = 2; code === undefined; n++) if (!taken.has(`${compact.toUpperCase()}${n}`)) code = `${compact.toUpperCase()}${n}`;
-    taken.add(code);
-    codes.set(id, code);
-  }
-  return codes;
-}
-
-const SHOP_CODES = buildShopCodes();
-
-export function shopCode(id: ShopId): string {
-  return SHOP_CODES.get(id) ?? id.slice(0, 3).toUpperCase();
-}
-
 export function shopSize(id: ShopId): number | null {
   return shopIndex(id) < 0 ? null : shopType(id).size;
 }
@@ -103,19 +74,20 @@ export function transferItem(t: Transfer): string {
 export interface TransferGroup {
   readonly from: number;
   readonly to: number;
-  readonly items: readonly string[];
+  /** The transfers of the pair, in offer order; the UI draws tiles with their icons. */
+  readonly transfers: readonly Transfer[];
 }
 
 /** The transfers of an offer grouped by giver and receiver, in the order each pair first appears. */
 export function groupTransfers(transfers: readonly Transfer[]): TransferGroup[] {
-  const groups: { from: number; to: number; items: string[] }[] = [];
+  const groups: { from: number; to: number; transfers: Transfer[] }[] = [];
   for (const t of transfers) {
     let group = groups.find((g) => g.from === t.from && g.to === t.to);
     if (group === undefined) {
-      group = { from: t.from, to: t.to, items: [] };
+      group = { from: t.from, to: t.to, transfers: [] };
       groups.push(group);
     }
-    group.items.push(transferItem(t));
+    group.transfers.push(t);
   }
   return groups;
 }

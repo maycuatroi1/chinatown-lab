@@ -6,7 +6,8 @@
 import type { Replay } from "../../replay/schema.ts";
 import { moneyLabel, seatLabel, shopSize, yearLabel } from "../model/labels.ts";
 import { incomesUpTo, type Frame } from "../model/timeline.ts";
-import { SeatTag, ShopChip, seatClass } from "./common.tsx";
+import { SeatTag, seatClass } from "./common.tsx";
+import { ShopChip } from "./shop-icon.tsx";
 
 export interface ShopRow {
   readonly owner: number;

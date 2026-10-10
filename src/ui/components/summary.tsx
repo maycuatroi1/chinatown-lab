@@ -6,11 +6,12 @@
 import { useMemo } from "preact/hooks";
 import { serializeReplay } from "../../replay/serialize.ts";
 import { GRADE_LABELS, type Opportunity } from "../model/coach.ts";
-import { groupTransfers, moneyLabel, numberText, seatLabel, transferItem, yearLabel } from "../model/labels.ts";
+import { groupTransfers, moneyLabel, numberText, seatLabel, yearLabel } from "../model/labels.ts";
 import { loadReplayText, type LoadedReplay } from "../model/load.ts";
 import type { DealReview, PlaySession } from "../model/play.ts";
 import { CoachReportView } from "./coach.tsx";
 import { SeatTag } from "./common.tsx";
+import { TransferItem, TransferItems } from "./shop-icon.tsx";
 import { saveReplay } from "./loader.tsx";
 import { ResultCard } from "./result.tsx";
 
@@ -46,7 +47,7 @@ function OfferRows({ rows, human }: { readonly rows: readonly DealReview[]; read
             <ul class="transfers compact">
               {groupTransfers(d.report.offer.transfers).map((g) => (
                 <li key={`${g.from}-${g.to}`}>
-                  <SeatTag seat={g.from} /> → <SeatTag seat={g.to} />: {g.items.join(", ")}
+                  <SeatTag seat={g.from} /> → <SeatTag seat={g.to} />: <TransferItems transfers={g.transfers} />
                 </li>
               ))}
             </ul>
@@ -115,9 +116,17 @@ function OfferTable({
 
 function OpportunityText({ o, human }: { readonly o: Opportunity; readonly human: number }) {
   const t = o.transfer;
-  const item = transferItem(t);
+  const item = <TransferItem transfer={t} />;
   const deal =
-    o.role === "buyer" ? `Mua ${item} của ${seatLabel(t.from)}` : `Bán ${item} cho ${seatLabel(t.to)}`;
+    o.role === "buyer" ? (
+      <>
+        Mua {item} của {seatLabel(t.from)}
+      </>
+    ) : (
+      <>
+        Bán {item} cho {seatLabel(t.to)}
+      </>
+    );
   return (
     <>
       <strong>{deal}</strong>: {seatLabel(t.from)} mất {o.loss} mỗi năm, {t.to === human ? "bạn" : seatLabel(t.to)} được{" "}

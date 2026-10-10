@@ -20,7 +20,7 @@ import type {
   TileTransfer,
   Transfer,
 } from "../../src/engine/types.ts";
-import { numberText } from "../../src/ui/model/labels.ts";
+import { numberText, shopName } from "../../src/ui/model/labels.ts";
 import { opportunitiesOf, type Grade } from "../../src/ui/model/coach.ts";
 import { PlaySession, type PlaySetup } from "../../src/ui/model/play.ts";
 import {
@@ -236,6 +236,9 @@ async function addTransfer(page: Page, t: Transfer, viaBoard: boolean): Promise<
     if (t.kind === "lot") await page.getByTestId("draft-lot").selectOption(String(t.lot));
     if (t.kind === "tile") {
       await page.getByTestId("draft-shop").selectOption(t.shop);
+      await expect(page.getByTestId("composer").locator(".label-with-icon").getByRole("img")).toHaveAccessibleName(
+        shopName(t.shop),
+      );
       await page.getByTestId("draft-count").fill(String(t.count));
     }
     if (t.kind === "money") await page.getByTestId("draft-amount").fill(String(t.amount));
@@ -412,6 +415,18 @@ test("offer bất hợp lệ bị engine từ chối mà ván vẫn chờ; ẩn 
   }
   await page.getByTestId("play-toggle-money").click();
   await expect(page.getByTestId(`play-money-1`)).not.toHaveText("?");
+
+  // Hands are public: every seat's tiles show as chips with the icon of the type, named after it.
+  for (let seat = 0; seat < setup.players; seat++) {
+    const held = Object.entries(obs.hands[seat] ?? {}).filter(([, n]) => n > 0);
+    const card = page.locator(`[data-testid="play-seats"] li[data-seat="${seat}"]`);
+    await expect(card.locator(".shop-chip")).toHaveCount(held.length);
+    for (const [shop, n] of held) {
+      const chip = card.locator(`.shop-chip[data-shop="${shop}"]`);
+      await expect(chip).toHaveAttribute("data-count", String(n));
+      await expect(chip.getByRole("img")).toHaveAccessibleName(shopName(shop));
+    }
+  }
 
   // Paying more than the human has: the coach says so, the engine refuses it, and the same turn waits.
   const other = obs.lots.find((l) => l.owner !== null && l.owner !== setup.human) as { lot: number; owner: number };
