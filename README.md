@@ -23,8 +23,11 @@ npm test
 | `npm ci` | Cài đúng phiên bản ghi trong `package-lock.json` |
 | `npm run sync-rules` | Chép `spec/rules.json` và `spec/golden-cases.json` của harness vào `rules/` trùng byte, rồi nạp thử bằng bộ kiểm của lab. Không thấy harness thì báo lỗi, exit 1 và không đụng `rules/` |
 | `npm run sync-rules -- --check` | Chỉ so, không ghi; exit 1 khi `rules/` khác harness |
-| `npm run typecheck` | `tsc` chế độ strict, không sinh file |
+| `npm run typecheck` | `tsc` chế độ strict, không sinh file; chạy hai lần: `tsconfig.json` cho mọi thứ, `tsconfig.browser.json` cho phần phải chạy được trong trình duyệt (không có kiểu Node) |
 | `npm test` | Vitest chạy `tests/**/*.test.ts` |
+| `npm run sim -- --players 4 --games 50 --seed 1` | Chơi nhiều ván giữa các bot, in số ván thắng, tỉ lệ thắng kèm khoảng tin cậy Wilson 95% và điểm trung bình theo ghế. Ván thứ i có seed S + i |
+| `npm run sim -- --players 4 --games 1 --seed 7 --out runs/a.replay.json` | Ghi replay của ván; nhiều ván thì ghi `runs/a-<seed>.replay.json` cho từng ván |
+| `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
 
 `sync-rules` tìm harness theo thứ tự: `--harness <thư mục>`, biến môi trường `CHINATOWN_HARNESS`, rồi
 `../chinatown-harness`.
@@ -43,12 +46,43 @@ Code đọc luật qua `src/rules/`, không chép hằng số luật vào code:
 - `src/rules/schema.ts`: bộ kiểm. Nhận đúng dạng `spec_version` 1, từ chối khoá lạ, kiểm cấu trúc (Bảng 1 đủ mọi số
   người và mọi năm, Bảng 2 đủ mọi cỡ tiệm, lô đánh số liền từ 1) và báo mọi chỗ sai kèm đường dẫn trong file.
 
+## Engine và replay
+
+`src/engine/` chơi một ván từ một seed, như một máy trạng thái hỏi từng ghế quyết định (`Game.request`,
+`Game.submit`). Mỗi năm chạy các pha theo `phases` trong spec: chia thẻ lô theo Bảng 1 (giữ `kept` thẻ, thẻ bỏ về chồng
+rồi xáo lại), rút ô, giao dịch, đặt ô lên lô trống của mình, thu nhập từng tiệm (tiệm vượt cỡ tách thành các tiệm đủ
+cỡ và phần dư, kề cạnh chỉ trong cùng khu). Hết năm cuối, ô và lô thừa tính theo giá trị trong spec (0); nhiều tiền nhất thắng, hoà thì xét số ô
+trên bàn.
+
+Giao dịch ở bàn thật là tự do và đồng thời; engine thay bằng một giao thức xác định: tối đa `--max-trade-rounds` vòng
+(mặc định 10), mỗi vòng từng ghế lần lượt đưa một offer nguyên khối giữa hai hoặc ba người (lô trống hoặc có ô, ô trên
+tay, tiền theo bội của tờ nhỏ nhất) hoặc bỏ qua; offer chỉ thực hiện khi mọi bên còn lại đồng ý. Pha dừng khi mọi người
+bỏ qua liên tiếp. Ghế đi đầu năm y là (y - 1) mod số người. Các quyết định đồng thời ở bàn thật (giữ thẻ, đặt ô, trả lời
+cùng một offer) được hỏi lần lượt, nhưng ghế sau không thấy lựa chọn của ghế trước.
+
+Bot chỉ nhận `Observation`: bàn, ô trên tay mọi người, số ô còn trong túi, số thẻ trong chồng, lịch sử offer, thu nhập
+từng năm và tiền của chính mình. Tiền người khác và thẻ đã bỏ không có trong đó; test so quan sát của hai trạng thái chỉ
+khác nhau ở phần ẩn.
+
+Mọi ngẫu nhiên đi qua `Rng` (sfc32) của seed ván, mỗi nguồn một luồng riêng: chồng thẻ, túi ô, từng bot. Mỗi ván ra một
+replay theo `schemas/replay.schema.json`: config và seed, sự kiện chia thẻ và rút ô, mọi quyết định, thu nhập từng tiệm,
+trạng thái bàn sau mỗi pha và kết quả. `replayGame` chạy lại engine với các quyết định trong replay và đòi ra đúng từng
+sự kiện; `tests/fixtures/4p-seed7.replay.json` giữ cho replay cũ vẫn phát lại được.
+
+Repo này sở hữu định dạng replay. Nguồn là zod schema trong `src/replay/schema.ts`; đổi nó thì chạy
+`npm run replay-schema`, rồi `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
+
 ## Cấu trúc
 
 ```
-rules/        bản sao spec của harness (không sửa tay)
-src/rules/    kiểu Rules, bộ kiểm khi nạp, RULES và GOLDEN_CASES
-src/tools/    công cụ chạy trên Node (sync-rules)
-scripts/      điểm vào của các lệnh npm
-tests/        test Vitest
+rules/          bản sao spec của harness (không sửa tay)
+schemas/        replay.schema.json, sinh từ src/replay/schema.ts
+src/rules/      kiểu Rules, bộ kiểm khi nạp, RULES và GOLDEN_CASES
+src/engine/     engine luật, bộ sinh số có seed, quan sát của bot (chạy được trong trình duyệt)
+src/bots/       bot theo tên (random)
+src/replay/     định dạng replay, ghi replay, phát lại
+src/sim/        chạy nhiều ván và thống kê
+src/tools/      công cụ chạy trên Node (sync-rules)
+scripts/        điểm vào của các lệnh npm
+tests/          test Vitest; tests/fixtures/ giữ replay mẫu
 ```

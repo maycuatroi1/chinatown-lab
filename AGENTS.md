@@ -10,10 +10,18 @@ giới repo.
 - Luật lấy từ `rules/rules.json` và ca chuẩn từ `rules/golden-cases.json`, là bản sao trùng byte của `spec/` trong
   harness. Không sửa hai file đó ở đây: đổi trong harness rồi `npm run sync-rules`. Không chép hằng số luật vào code;
   đọc `RULES` từ `src/rules/index.ts` (kiểm khi nạp) và `GOLDEN_CASES` từ `src/rules/golden.ts`.
-- Repo này sở hữu định dạng replay (`schemas/replay.schema.json`). Đổi schema thì đổi ở đây trước, rồi chạy
-  `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
-- Engine chạy theo seed: cùng seed và cùng bot cho cùng replay. Bot chỉ thấy thông tin người chơi thật thấy; tiền của
-  người khác và thẻ đã bỏ là thông tin ẩn.
+- Repo này sở hữu định dạng replay (`schemas/replay.schema.json`). Nguồn là zod schema trong `src/replay/schema.ts`:
+  đổi ở đó, chạy `npm run replay-schema` để sinh lại file JSON Schema, rồi chạy `python3 scripts/verify_seams.py`
+  trong harness để kiểm replay đang lưu ở `research/`. Đổi engine làm `tests/fixtures/4p-seed7.replay.json` không phát
+  lại được nghĩa là replay cũ hỏng; chỉ ghi lại fixture khi chủ ý đổi định dạng hay luật.
+- Engine chạy theo seed: cùng seed và cùng bot cho cùng replay, trùng byte. Mọi ngẫu nhiên đi qua `Rng` của
+  `src/engine/rng.ts`; không dùng `Math.random` hay thời gian trong engine và bot. Bot chỉ thấy `Observation`; tiền
+  của người khác và thẻ đã bỏ là thông tin ẩn.
+- `src/engine`, `src/bots`, `src/replay`, `src/sim`, `src/rules` phải chạy được trong trình duyệt: không import
+  `node:*`, không dùng `process` hay `Buffer`. `npm run typecheck` kiểm điều này bằng `tsconfig.browser.json`. Phần
+  cần Node đặt ở `src/tools/` hoặc `scripts/`.
+- `npm run sim -- --players N --games G --seed S [--bots a,b,...] [--out file]` chạy nhiều ván và báo nước đi bất hợp
+  lệ bằng exit 1.
 - Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá; công thức và chứng minh ở
   `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.
 - Plan đang làm: `tu-choi-va-luyen-tap` trên hub, dự án `chinatown` (`evo harness show tu-choi-va-luyen-tap` từ
