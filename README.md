@@ -72,6 +72,29 @@ sự kiện; `tests/fixtures/4p-seed7.replay.json` giữ cho replay cũ vẫn ph
 Repo này sở hữu định dạng replay. Nguồn là zod schema trong `src/replay/schema.ts`; đổi nó thì chạy
 `npm run replay-schema`, rồi `python3 scripts/verify_seams.py` trong harness để kiểm replay đang lưu ở `research/`.
 
+## Mô-đun định giá
+
+`src/valuation/` là nơi duy nhất tính giá trị thương vụ; bot heuristic, huấn luyện viên và bài tập đều gọi nó. Công
+thức theo `research/chien-thuat-thuong-luong.md` của harness. Giá, W, xác suất và quyền chọn là số hữu tỉ chính xác
+(`Rational`, dựa trên bigint); giá trị theo năm là số nguyên.
+
+Từ một trạng thái ván (`positionOf(observation)`, hoặc `buildPosition` khi dựng tay):
+
+- `seatPlan`: cách đặt ô trên tay lên lô trống của mình cho thu nhập năm cao nhất. Đây là mốc của mọi giá trị biên
+  (phương án tốt nhất khi không ký, không phải hiện trạng). Tìm chính xác bằng cách tách lô trống thành các nhóm độc
+  lập rồi ghép theo số ô trên tay; nhóm quá lớn thì dùng phương án tham lam và báo `exact: false`.
+- `valueTable`, `itemValue`: giá trị biên của mọi lô và ô với mọi người, kể cả lô nối hai cụm. `transferValue`,
+  `bestUse`: G của một chuyển giao và người dùng tốt nhất.
+- `valueOffer`, `offerW`: ΔV của mọi người và W của một offer với trọng số λ đều (`uniformWeights`) hoặc theo hạng
+  điểm dự kiến (`rankWeights`, `projectedScores`); `publicMoney` suy tiền của mọi người từ lịch sử công khai.
+- `dealPricesOf`: trần, sàn, giá chia đôi và giá mở theo vai. `chainOf`: điều kiện và giá của chuỗi ba bên.
+  `blockOf`: giá trần khi chặn. `lotOption`, `completionOdds`: quyền chọn giữ lô chờ ô theo tổng Pr[T ≤ s] với phân
+  phối siêu bội trên túi còn lại, so với `placeNowValue`.
+
+Phần kinh nghiệm là tham số (`valuationParams`): hệ số giá mở 1/4, trọng số λ theo hạng, giới hạn tìm kiếm khi đặt ô.
+`tests/valuation-golden.test.ts` đọc `rules/golden-cases.json` và tái tạo mọi ca; `tests/valuation-state.test.ts`
+dựng các ca đó trên bàn, so phương án đặt ô với tìm kiếm vét cạn trên ván thật và kiểm tiền suy ra khớp tiền thật.
+
 ## Cấu trúc
 
 ```
@@ -82,6 +105,7 @@ src/engine/     engine luật, bộ sinh số có seed, quan sát của bot (ch�
 src/bots/       bot theo tên (random)
 src/replay/     định dạng replay, ghi replay, phát lại
 src/sim/        chạy nhiều ván và thống kê
+src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)
 src/tools/      công cụ chạy trên Node (sync-rules)
 scripts/        điểm vào của các lệnh npm
 tests/          test Vitest; tests/fixtures/ giữ replay mẫu

@@ -22,8 +22,11 @@ giới repo.
   cần Node đặt ở `src/tools/` hoặc `scripts/`.
 - `npm run sim -- --players N --games G --seed S [--bots a,b,...] [--out file]` chạy nhiều ván và báo nước đi bất hợp
   lệ bằng exit 1.
-- Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá; công thức và chứng minh ở
-  `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.
+- Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá, `src/valuation/` (chạy được trong trình
+  duyệt, `tsconfig.browser.json` kiểm); không tính lại giá trị biên, G, W hay vùng giá ở chỗ khác. Công thức và chứng
+  minh ở `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.
+  `tests/valuation-golden.test.ts` tái tạo mọi ca của `rules/golden-cases.json` bằng số hữu tỉ chính xác; thêm ca
+  chuẩn thì thêm ở harness, không chép số vào test.
 - Plan đang làm: `tu-choi-va-luyen-tap` trên hub, dự án `chinatown` (`evo harness show tu-choi-va-luyen-tap` từ
   harness). Ghi tiến độ bằng `evo harness step` từ harness, kèm `chinatown-lab@<sha>` trong evidence.
 - Tên hàm, biến, comment viết tiếng Anh; giao diện và tài liệu viết tiếng Việt có dấu đầy đủ. Không dùng ký tự middle
