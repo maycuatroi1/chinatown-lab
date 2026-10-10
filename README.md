@@ -28,6 +28,9 @@ npm test
 | `npm run sim -- --players 4 --games 50 --seed 1` | Chơi nhiều ván giữa các bot, in số ván thắng, tỉ lệ thắng kèm khoảng tin cậy Wilson 95% và điểm trung bình theo ghế. Ván thứ i có seed S + i |
 | `npm run sim -- --players 4 --bots heuristic,random,random,random --games 500 --seed 3` | Bot heuristic đấu ba bot ngẫu nhiên; tên bot là `random`, `heuristic`, `parametric` |
 | `npm run sim -- --players 4 --games 1 --seed 7 --out runs/a.replay.json` | Ghi replay của ván; nhiều ván thì ghi `runs/a-<seed>.replay.json` cho từng ván |
+| `npm run train -- --generations 3 --population 8 --games-per-eval 20 --seed 1` | Tiến hoá vector tham số của bot `parametric` bằng self-play, chơi song song bằng worker thread; ghi `runs/<run-id>/summary.json` (xếp hạng từng thế hệ, vòng cuối, tham số tốt nhất), `best.json` (tham số tốt nhất) và `timing.json` (thời gian, ván mỗi giây). Cùng tham số và seed thì `summary.json` trùng byte với mọi số worker. `-- --help` liệt kê mọi tuỳ chọn |
+| `npm run tournament -- --bots heuristic,random,runs/<run-id>/best.json --games 2000 --seed 1` | Đấu giải giữa các bot có tên hoặc file tham số, xoay ghế; in tỉ lệ thắng và điểm tương đối kèm khoảng tin cậy 95%, tách theo ghế, và ảnh hưởng của ghế; ghi `summary.json`, `timing.json` và replay của vài ván đầu vào `runs/tournament-<thời điểm>-s<seed>/` hoặc `--out` |
+| `npm run bench` | In số ván mỗi giây ở một luồng và với worker cho vài đội hình, và ước thời gian một giải 2000 ván |
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
 | `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha |
 | `npm run test:ui` | Playwright chạy visualizer trong Chromium ở desktop và 390 px: nạp replay, tua qua mọi pha, so bàn, tiền và điểm cuối với replay. Lần đầu cần `npx playwright install chromium` |
@@ -102,6 +105,30 @@ vector mặc định chơi trùng heuristic; quyết định không đổi khi c
 khác, thứ tự chồng thẻ và túi); trên các ca dựng tay theo chien-thuat-thuong-luong.md, giá mở, nhượng, sàn khi trả
 lời, giá bán, chuỗi ba bên, giữ thẻ lô và giữ lô chờ đúng như tính tay.
 
+## Self-play và giải đấu
+
+Lõi ở `src/sim/` (chạy được trong trình duyệt); phần song song ở `src/tools/pool.ts`. Một ván là dữ liệu thuần
+(`GameTask`: số người, seed, bot từng ghế theo tên hoặc vector), nên worker thread chơi được rồi gửi kết quả về. Kết
+quả trả theo thứ tự ván, không theo thứ tự worker xong, nên số liệu không phụ thuộc số worker (`--workers 1` chơi
+ngay trong tiến trình).
+
+- Điểm tương đối của một ghế là điểm của nó trừ điểm trung bình của các ghế còn lại trong ván. Tỉ lệ thắng tính ván
+  hoà k người là 1/k cho mỗi người, khoảng tin cậy Wilson 95%; điểm tương đối kèm nửa độ rộng khoảng 95% theo phân phối
+  chuẩn.
+- `npm run tournament`: với K bot theo thứ tự `--bots`, ván i có seed S + i và ghế s là bot thứ (i + s) mod K, nên cứ
+  K ván liền nhau thì mỗi bot ngồi mỗi ghế đúng một lần. Một tên có thể lặp lại trong `--bots` để một bot ngồi hai ghế;
+  file tham số là vector, object tên: giá trị (như `best.json`) hoặc `summary.json` của `npm run train`, ghi
+  `tên=file` để đặt tên.
+- `npm run train` (`src/sim/evolve.ts`): thế hệ 0 là vector mặc định và các đột biến của nó. Mỗi thế hệ, mọi cá thể
+  chơi cùng các ván (cùng seed, cùng đối thủ): ở ván j cá thể ngồi ghế j mod N, các ghế khác lần lượt là đối thủ cố
+  định (`--opponents`, mặc định `heuristic,random`) và nhà vô địch của vài thế hệ trước (`--hall-of-fame`). Xếp theo
+  điểm tương đối trung bình (`--fitness wins` thì theo tỉ lệ thắng). Thế hệ sau giữ nguyên vài cá thể tốt nhất (đánh
+  giá lại trên seed mới) và sinh phần còn lại bằng chọn cha mẹ từ nửa trên, lai đều và đột biến Gauss theo phần của
+  khoảng mỗi tham số, bước giảm dần. Vòng cuối cho nhà vô địch mọi thế hệ và vector mặc định đấu đối thủ cố định trên
+  seed mới; người đứng đầu là tham số tốt nhất. Mọi ngẫu nhiên đi qua `Rng` từ seed của lượt chạy.
+- Một vector giữ nhiều lô trống và nhiều ô trên tay (`holdFactor` cao) làm phương án đặt ô của mô-đun định giá tìm lâu,
+  nhất là ván 3 người: một ván có thể mất vài giây thay vì vài chục mili giây.
+
 ## Mô-đun định giá
 
 `src/valuation/` là nơi duy nhất tính giá trị thương vụ; bot heuristic, huấn luyện viên và bài tập đều gọi nó. Công
@@ -158,9 +185,9 @@ src/rules/      kiểu Rules, bộ kiểm khi nạp, RULES và GOLDEN_CASES
 src/engine/     engine luật, bộ sinh số có seed, quan sát của bot (chạy được trong trình duyệt)
 src/bots/       bot theo tên (random, heuristic, parametric) và vector tham số của bot chính sách
 src/replay/     định dạng replay, ghi replay, phát lại
-src/sim/        chạy nhiều ván và thống kê
+src/sim/        chạy nhiều ván và thống kê, giải đấu xoay ghế, tiến hoá tham số (chạy được trong trình duyệt)
 src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)
-src/tools/      công cụ chạy trên Node (sync-rules)
+src/tools/      công cụ chạy trên Node (sync-rules, worker thread chơi song song, tuỳ chọn dòng lệnh)
 src/ui/         visualizer (Preact): model/ tính từ replay không cần DOM, components/ vẽ; tsconfig riêng có DOM
 scripts/        điểm vào của các lệnh npm
 tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui

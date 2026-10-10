@@ -22,6 +22,10 @@ giới repo.
   cần Node đặt ở `src/tools/` hoặc `scripts/`.
 - `npm run sim -- --players N --games G --seed S [--bots a,b,...] [--out file]` chạy nhiều ván và báo nước đi bất hợp
   lệ bằng exit 1.
+- `npm run train` (self-play tiến hoá tham số), `npm run tournament` (đấu giải xoay ghế) và `npm run bench` (ván mỗi
+  giây). Lõi ở `src/sim/evolve.ts` và `src/sim/tournament.ts`, chạy được trong trình duyệt; worker thread ở
+  `src/tools/pool.ts`. Kết quả vào `runs/` (không commit). `summary.json` phải trùng byte khi cùng tham số và seed, với
+  mọi số worker; thời gian và mọi thứ phụ thuộc máy ghi vào `timing.json`.
 - Visualizer ở `src/ui/` (Preact, Vite): `npm run dev` mở nó, `npm run test:ui` chạy Playwright ở desktop và 390 px
   (lần đầu `npx playwright install chromium`). Logic đặt ở `src/ui/model/`, không dùng DOM, test bằng Vitest; component
   ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Trang không được tải
