@@ -34,6 +34,11 @@ giới repo.
 - Bài tập (`#bai-tap`): `src/ui/model/drill.ts` sinh câu theo seed từ ván thật của bot `random`, đáp án và lời giải
   gọi `src/valuation/`; `src/ui/model/leitner.ts` giữ hộp Leitner và thống kê trong localStorage, mọi lần đọc ghi bọc
   try/catch. Đổi cách sinh câu thì cùng seed ra câu khác; test so đáp án với mô-đun định giá trên nhiều seed.
+- Chế độ chơi (`#choi`): `src/ui/model/play.ts` (`PlaySession`) chạy engine với một ghế người và bot ở các ghế khác,
+  mỗi bot có luồng ngẫu nhiên như `runGame`; `src/ui/model/coach.ts` chấm từng offer người chơi soạn hay nhận chỉ từ
+  `Observation` của ghế đó (λ đều, chưa tính quyền chọn) và tìm thương vụ bị bỏ lỡ có G lớn nhất mỗi năm. Mọi con số
+  của huấn luyện viên lấy từ `src/valuation/`. `tests/play.test.ts` so với mô-đun định giá; `tests/ui/play.spec.ts`
+  chơi trọn một ván trong trình duyệt song song với cùng ván trên Node.
 - Bot heuristic, huấn luyện viên và bài tập dùng chung một mô-đun định giá, `src/valuation/` (chạy được trong trình
   duyệt, `tsconfig.browser.json` kiểm); không tính lại giá trị biên, G, W hay vùng giá ở chỗ khác. Công thức và chứng
   minh ở `../chinatown-harness/research/chien-thuat-thuong-luong.md` và `research/2026-10-07-cong-thuc-thuong-vu/`.

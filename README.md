@@ -32,7 +32,7 @@ npm test
 | `npm run tournament -- --bots heuristic,random,runs/<run-id>/best.json --games 2000 --seed 1` | Đấu giải giữa các bot có tên hoặc file tham số, xoay ghế; in tỉ lệ thắng và điểm tương đối kèm khoảng tin cậy 95%, tách theo ghế, và ảnh hưởng của ghế; ghi `summary.json`, `timing.json` và replay của vài ván đầu vào `runs/tournament-<thời điểm>-s<seed>/` hoặc `--out` |
 | `npm run bench` | In số ván mỗi giây ở một luồng và với worker cho vài đội hình, và ước thời gian một giải 2000 ván |
 | `npm run replay-schema` | Sinh lại `schemas/replay.schema.json` từ `src/replay/schema.ts`; `-- --check` chỉ so |
-| `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha; `#bai-tap` mở bài tập tính nhanh |
+| `npm run dev` | Mở visualizer ở http://localhost:5173: nạp replay hoặc mô phỏng từ seed, tua theo năm và pha; `#choi` mở chế độ chơi với bot, `#bai-tap` mở bài tập tính nhanh |
 | `npm run test:ui` | Playwright chạy visualizer trong Chromium ở desktop và 390 px: nạp replay, tua qua mọi pha, so bàn, tiền và điểm cuối với replay. Lần đầu cần `npx playwright install chromium` |
 
 `sync-rules` tìm harness theo thứ tự: `--harness <thư mục>`, biến môi trường `CHINATOWN_HARNESS`, rồi
@@ -176,6 +176,24 @@ Mỗi replay nạp vào đều được engine phát lại; replay đúng dạng
 Phần tính toán của trang (`src/ui/model/`) không đụng DOM nên `npm test` kiểm nó trên Node; `tests/ui/` là test
 Playwright của `npm run test:ui`, chạy `npm run dev` ở cổng 4179.
 
+## Chơi với bot
+
+Nút Chơi với bot ở đầu trang (địa chỉ `#choi`) mở một ván mà bạn ngồi một ghế (đánh số từ 0), bot ngồi các ghế còn
+lại; chọn số người, seed và bot từng ghế. Mỗi yêu cầu của ghế bạn hiện thành một bảng: chọn thẻ lô để giữ, soạn offer
+(lô, ô trên tay và tiền, với một hoặc hai người; bấm lô trên bàn để điền nhanh) hay bỏ qua lượt, đồng ý hay từ chối
+offer bot gửi, đặt ô lên lô trống (có nút điền phương án tốt nhất của `seatPlan`). Engine kiểm mọi quyết định; quyết
+định sai luật hiện lý do và ván vẫn chờ. Tiền người khác mặc định ẩn; bấm nút thì hiện số suy từ lịch sử công khai.
+
+Huấn luyện viên (`src/ui/model/coach.ts`) chấm từng offer bạn soạn hay nhận, chỉ từ quan sát của ghế bạn: giá trị biên
+mỗi năm của từng lô và ô trong offer (người đưa mất, người nhận được), G của offer, ΔV và W của mọi bên với λ đều
+1/(N − 1), chưa tính quyền chọn; với thương vụ hai bên là trần, sàn, giá chia đôi và giá mở theo vai, với chuỗi một
+món qua ba người là sàn của B, trần của C và giá chia đều. Mức chấm: tốt khi W của bạn không thấp hơn W ở giá chia
+đôi (chuỗi: một phần ba tổng W), ổn khi W dương nhưng thấp hơn, thiệt khi W không dương. Hết ván, trang tổng kết so W
+thực của từng thương vụ với W ở giá chia đôi và nêu, cho mỗi năm, thương vụ một lô hay một ô giữa bạn và một người
+khác có G lớn nhất lúc đầu pha giao dịch mà không offer nào thực hiện, kèm giá chia đôi. Ván đã chơi lưu được thành
+replay hoặc mở ngay trong trình xem. Cùng seed, cùng bot và cùng quyết định thì ra cùng ván; ghế bạn quyết định như
+bot heuristic thì các sự kiện của ván trùng với ván `npm run sim` chơi (`tests/play.test.ts`).
+
 ## Bài tập tính nhanh
 
 Nút Bài tập ở đầu trang (địa chỉ `#bai-tap`) mở chế độ luyện tính nhanh. Mỗi câu lấy từ một ván thật: seed của câu
@@ -205,7 +223,7 @@ src/replay/     định dạng replay, ghi replay, phát lại
 src/sim/        chạy nhiều ván và thống kê, giải đấu xoay ghế, tiến hoá tham số (chạy được trong trình duyệt)
 src/valuation/  mô-đun định giá: giá trị biên, G, W, vùng giá, quyền chọn, chuỗi, chặn (chạy được trong trình duyệt)
 src/tools/      công cụ chạy trên Node (sync-rules, worker thread chơi song song, tuỳ chọn dòng lệnh)
-src/ui/         visualizer và bài tập (Preact): model/ tính không cần DOM, components/ vẽ; tsconfig riêng có DOM
+src/ui/         visualizer, chế độ chơi và bài tập (Preact): model/ tính không cần DOM, components/ vẽ; tsconfig riêng có DOM
 scripts/        điểm vào của các lệnh npm
 tests/          test Vitest; tests/fixtures/ giữ replay mẫu; tests/ui/ là test Playwright của npm run test:ui
 ```

@@ -155,6 +155,13 @@ export interface ChainTrade {
   readonly feasible: boolean;
   /** Fair price between A and C once A already holds the item: (c + u) / 2. */
   readonly holdupP2: Rational;
+  /**
+   * p1 at which the three gain the same W, totalW / 3 each: p1MinIfBKnows + totalW / (3(1 + lambda)). With
+   * `p2Equal`, the chain's counterpart of the fair price of a two-party deal.
+   */
+  readonly p1Equal: Rational;
+  /** p2 at which the three gain the same W: p2Max - totalW / (3(1 + lambda)). */
+  readonly p2Equal: Rational;
   readonly wA: (p1: RationalLike, p2: RationalLike) => Rational;
   readonly wB: (p1: RationalLike) => Rational;
   readonly wC: (p2: RationalLike) => Rational;
@@ -177,6 +184,9 @@ export function chainTrade(b: RationalLike, c: RationalLike, u: RationalLike, la
   const G = C.sub(B);
   const totalW = Rational.ONE.sub(lam.mul(2)).mul(G);
   const holdupP2 = C.add(U).div(2);
+  const p1Min = B.add(lam.mul(C)).div(one);
+  const p2Max = C.add(lam.mul(B)).div(one);
+  const equalShift = totalW.div(one.mul(3));
   const wA = (p1: RationalLike, p2: RationalLike) => one.mul(r(p2).sub(p1)).sub(lam.mul(G));
   const wB = (p1: RationalLike) => one.mul(p1).sub(B).sub(lam.mul(C));
   const wC = (p2: RationalLike) => C.add(lam.mul(B)).sub(one.mul(p2));
@@ -186,13 +196,15 @@ export function chainTrade(b: RationalLike, c: RationalLike, u: RationalLike, la
     u: U,
     lambda: lam,
     G,
-    p1MinIfBKnows: B.add(lam.mul(C)).div(one),
+    p1MinIfBKnows: p1Min,
     p1MinIfBThinksU: B.add(lam.mul(U)).div(one),
-    p2Max: C.add(lam.mul(B)).div(one),
+    p2Max,
     marginNeeded: lam.mul(G).div(one),
     totalW,
     feasible: totalW.gt(0),
     holdupP2,
+    p1Equal: p1Min.add(equalShift),
+    p2Equal: p2Max.sub(equalShift),
     wA,
     wB,
     wC,

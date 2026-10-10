@@ -1,8 +1,8 @@
 /**
  * The page shell and its modes, picked by the URL hash so they also work from a file opened from disk. The replay
  * visualizer (#xem, the default): load or simulate a replay, step through it by phase and year, and read the board,
- * the seats, the events of each phase, the trade log and the income of every shop. The exercises (#bai-tap): see
- * components/drills.tsx.
+ * the seats, the events of each phase, the trade log and the income of every shop. Play against the bots with the
+ * coach (#choi): see components/play.tsx. The exercises (#bai-tap): see components/drills.tsx.
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { RULES } from "../rules/index.ts";
@@ -11,6 +11,7 @@ import { DrillsMode } from "./components/drills.tsx";
 import { IncomePanel, shopKey, type ShopRow } from "./components/income.tsx";
 import { Loader, readReplayFile } from "./components/loader.tsx";
 import { PhasePanel } from "./components/phase.tsx";
+import { PlayMode } from "./components/play.tsx";
 import { Players } from "./components/players.tsx";
 import { ResultCard } from "./components/result.tsx";
 import { TradeList, tradeSummary } from "./components/trades.tsx";
@@ -28,13 +29,19 @@ const TABS: readonly { readonly id: Tab; readonly label: string }[] = [
 ];
 const PLAY_INTERVAL_MS = 900;
 
-type Mode = "replay" | "drills";
+type Mode = "replay" | "play" | "drills";
 const MODES: readonly { readonly id: Mode; readonly hash: string; readonly label: string; readonly about: string }[] = [
   {
     id: "replay",
     hash: "#xem",
     label: "Xem replay",
     about: "Xem lại ván: nạp replay hoặc mô phỏng từ seed bằng chính engine của lab.",
+  },
+  {
+    id: "play",
+    hash: "#choi",
+    label: "Chơi với bot",
+    about: "Chơi một ghế với bot; huấn luyện viên chấm từng offer bằng mô-đun định giá, hết ván có tổng kết.",
   },
   {
     id: "drills",
@@ -52,6 +59,8 @@ export function App() {
   const [mode, setMode] = useState<Mode>(() => modeOfHash(globalThis.location?.hash ?? ""));
   // The exercises stay mounted once opened, so a round and its timer survive a look at a replay.
   const [drillsOpened, setDrillsOpened] = useState(mode === "drills");
+  // So does a game in play.
+  const [playOpened, setPlayOpened] = useState(mode === "play");
   const [loaded, setLoaded] = useState<LoadedReplay | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
@@ -100,6 +109,7 @@ export function App() {
       const next = modeOfHash(window.location.hash);
       setMode(next);
       if (next === "drills") setDrillsOpened(true);
+      if (next === "play") setPlayOpened(true);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -198,6 +208,16 @@ export function App() {
         {mode === "replay" ? <Loader loaded={loaded} error={error} onLoaded={onLoaded} onError={setError} /> : null}
       </header>
 
+      {playOpened ? (
+        <div hidden={mode !== "play"}>
+          <PlayMode
+            onOpenReplay={(next) => {
+              onLoaded(next);
+              window.location.hash = "#xem";
+            }}
+          />
+        </div>
+      ) : null}
       {drillsOpened ? (
         <div hidden={mode !== "drills"}>
           <DrillsMode active={mode === "drills"} />

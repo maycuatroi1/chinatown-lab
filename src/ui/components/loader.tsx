@@ -24,7 +24,8 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function saveReplay(loaded: LoadedReplay): void {
+/** Saves the replay of `loaded` as a file named `loaded.fileName`. */
+export function saveReplay(loaded: LoadedReplay): void {
   const blob = new Blob([serializeReplay(loaded.replay)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
