@@ -559,6 +559,11 @@ tr {
   gap: 4px;
 }
 
+.chips-inline {
+  align-items: center;
+  column-gap: 10px;
+}
+
 .seat-hand .muted {
   font-size: 13px;
 }
@@ -571,11 +576,28 @@ tr {
   color: var(--ink-muted);
 }
 
+/* A shop type's icon in running text; on the board the tile sizes it (.in-svg). */
+.shop-icon:not(.in-svg) {
+  display: inline-block;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: -0.3em;
+}
+
+.shop-label {
+  white-space: nowrap;
+}
+
+.shop-label .shop-icon {
+  margin-right: 3px;
+}
+
 .shop-chip {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 4px;
-  padding: 1px 6px;
+  padding: 1px 6px 1px 4px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--tile);
@@ -584,9 +606,9 @@ tr {
   white-space: nowrap;
 }
 
-.shop-chip b {
-  font-size: 11px;
-  letter-spacing: 0.03em;
+.shop-chip .shop-icon {
+  width: 18px;
+  height: 18px;
 }
 
 .shop-chip .count {
@@ -672,12 +694,8 @@ tr {
   pointer-events: none;
 }
 
-.tile text {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  fill: var(--tile-ink);
-  text-anchor: middle;
+.tile .shop-icon {
+  color: var(--tile-ink);
 }
 
 .lot-ring {
@@ -703,6 +721,49 @@ tr {
   margin: 10px 0 4px;
   font-size: 13px;
   min-height: 1.45em;
+}
+
+.inspector-shop {
+  white-space: nowrap;
+}
+
+.shop-key {
+  margin: 6px 0 2px;
+  font-size: 12px;
+}
+
+.shop-key summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  min-height: 28px;
+  display: list-item;
+  padding: 4px 0;
+}
+
+.shop-key-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-key-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.shop-key-list .shop-icon {
+  width: 26px;
+  height: 22px;
+  padding: 1px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--tile);
+  color: var(--tile-ink);
 }
 
 .legend {
@@ -1041,6 +1102,11 @@ tr.selected {
   margin-bottom: 10px;
 }
 
+.drill-shop {
+  margin: -4px 0 10px;
+  color: var(--ink-muted);
+}
+
 .hint {
   margin: 0 0 12px;
   font-size: 13px;
@@ -1314,6 +1380,32 @@ tr.selected {
 
 .composer-form .button {
   grid-column: 1 / -1;
+}
+
+.label-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.35em;
+}
+
+.place-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.place-icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.35em;
+  font-size: 15px;
+}
+
+.place-hand-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 @media (min-width: 640px) {

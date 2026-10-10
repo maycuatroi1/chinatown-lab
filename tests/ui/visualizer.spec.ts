@@ -12,6 +12,7 @@ interface Snapshot {
   money: number[];
   owner: (number | null)[];
   shop: (string | null)[];
+  hands: string[][];
 }
 interface ReplayFile {
   config: { players: number; seed: number };
@@ -23,6 +24,7 @@ interface RulesFile {
   years: { count: number };
   starting_money: number;
   board: { districts: { id: number; grid: number[][] }[] };
+  shop_types: { id: string; name: string; size: number }[];
 }
 
 const FIXTURE_PATH = fileURLToPath(new URL("../fixtures/4p-seed7.replay.json", import.meta.url));
@@ -31,6 +33,7 @@ const FIXTURE = JSON.parse(FIXTURE_TEXT) as ReplayFile;
 const RULES = JSON.parse(readFileSync(new URL("../../rules/rules.json", import.meta.url), "utf8")) as RulesFile;
 const LOT_COUNT = RULES.board.districts.reduce((n, d) => n + d.grid.flat().filter((v) => v !== 0).length, 0);
 const SNAPSHOTS = FIXTURE.events.filter((e) => e.type === "phase_end");
+const SHOP_NAME = new Map(RULES.shop_types.map((t) => [t.id, t.name]));
 
 const money = (amount: number) => `$${amount}k`;
 
@@ -60,6 +63,55 @@ async function boardOwners(page: Page): Promise<string[]> {
   const owners = new Array<string>(LOT_COUNT).fill("?");
   for (const [lot, owner] of pairs) owners[lot - 1] = owner;
   return owners;
+}
+
+/**
+ * Every tile on the board is drawn as the icon of its type, named after the type in rules.json, and every hand as
+ * chips with the same icons; the lot inspector names the shop of a lot next to its icon.
+ */
+async function expectShopIcons(page: Page, state: Snapshot): Promise<void> {
+  const tiles = await page.locator('[data-testid="board"] g.tile[data-tile]').evaluateAll((els) =>
+    els.map((el) => {
+      const icon = el.querySelector("svg.shop-icon");
+      return {
+        lot: Number(el.getAttribute("data-tile")),
+        shop: icon?.getAttribute("data-shop") ?? "",
+        label: icon?.getAttribute("aria-label") ?? "",
+        title: icon?.querySelector("title")?.textContent ?? "",
+        role: icon?.getAttribute("role") ?? "",
+        shapes: icon?.querySelectorAll("path").length ?? 0,
+      };
+    }),
+  );
+  const shown = tiles.sort((a, b) => a.lot - b.lot);
+  const expected = state.shop.flatMap((shop, i) => (shop === null ? [] : [{ lot: i + 1, shop }]));
+  expect(shown.map((t) => ({ lot: t.lot, shop: t.shop })), "ô trên bàn vẽ bằng biểu tượng của loại").toEqual(expected);
+  for (const t of shown) {
+    expect(t, `biểu tượng lô ${t.lot}`).toMatchObject({ label: SHOP_NAME.get(t.shop), title: SHOP_NAME.get(t.shop), role: "img" });
+    expect(t.shapes).toBeGreaterThan(0);
+  }
+  await expect(page.locator('[data-testid="board"] .tile text'), "không còn mã hai chữ trên ô").toHaveCount(0);
+
+  for (let seat = 0; seat < FIXTURE.config.players; seat++) {
+    const counts = new Map<string, number>();
+    for (const shop of (state.hands[seat] ?? []) as string[]) counts.set(shop, (counts.get(shop) ?? 0) + 1);
+    const chips = page.locator(`.players li[data-seat="${seat}"] .shop-chip`);
+    await expect(chips).toHaveCount(counts.size);
+    for (const [shop, count] of counts) {
+      const chip = page.locator(`.players li[data-seat="${seat}"] .shop-chip[data-shop="${shop}"]`);
+      await expect(chip).toHaveAttribute("data-count", String(count));
+      await expect(chip.getByRole("img")).toHaveAccessibleName(SHOP_NAME.get(shop) as string);
+    }
+  }
+
+  const lot = expected[0];
+  if (lot !== undefined) {
+    await page.locator(`[data-testid="board"] g.lot[data-lot="${lot.lot}"]`).click();
+    const inspector = page.getByTestId("inspector");
+    await expect(inspector.getByRole("img", { name: SHOP_NAME.get(lot.shop) as string, exact: true })).toBeVisible();
+    await expect(inspector).toContainText(`ô ${SHOP_NAME.get(lot.shop)}`);
+    await page.locator(`[data-testid="board"] g.lot[data-lot="${lot.lot}"]`).click();
+  }
 }
 
 async function noHorizontalScroll(page: Page): Promise<void> {
@@ -100,6 +152,7 @@ test("nạp replay từ file, tua qua mọi pha tới cuối, bàn, tiền và �
       for (let seat = 0; seat < FIXTURE.config.players; seat++) {
         await expect(page.getByTestId(`money-${seat}`)).toHaveAttribute("data-value", String(state.money[seat]));
       }
+      if (year === 3 && (phase === "trade" || phase === "place_shop_tiles")) await expectShopIcons(page, state);
       if (year === 3 && phase === "place_shop_tiles") {
         await noHorizontalScroll(page);
         await shot(page, testInfo, "giua-van");
@@ -189,6 +242,26 @@ test("tua theo năm, theo phím, theo chip và tự chạy; ẩn hiện tiền n
   await expect(page.getByTestId("income-by-year").locator("tbody tr")).toHaveCount(4 + 1);
   await page.getByTestId("tab-trades").click();
   await expect(page.getByTestId("trade-list")).toBeVisible();
+  // Tiles in the offers of the year show the type's icon, named after the type.
+  const tilesOffered = FIXTURE.events
+    .filter((e) => e.type === "offer" && e.year === 4)
+    .flatMap((e) => (e["transfers"] as { kind: string; shop?: string }[]).filter((t) => t.kind === "tile"));
+  const offered = page.getByTestId("trade-list").locator(".transfer-tile");
+  await expect(offered).toHaveCount(tilesOffered.length);
+  for (const [i, t] of tilesOffered.entries()) {
+    await expect(offered.nth(i)).toHaveAttribute("data-shop", t.shop as string);
+    await expect(offered.nth(i).getByRole("img")).toHaveAccessibleName(SHOP_NAME.get(t.shop as string) as string);
+  }
+
+  // The key under the board: every shop type of the spec with its icon, name and size.
+  const key = page.getByTestId("shop-key");
+  await key.locator("summary").click();
+  const kinds = key.locator("li");
+  await expect(kinds).toHaveCount(RULES.shop_types.length);
+  for (const [i, t] of RULES.shop_types.entries()) {
+    await expect(kinds.nth(i).getByRole("img")).toHaveAccessibleName(t.name);
+    await expect(kinds.nth(i)).toContainText(`cỡ ${t.size}`);
+  }
 
   // Money is secret by the spec: only the seat watched from shows its money until the toggle.
   await expect(page.getByTestId("money-1")).toHaveText("?");

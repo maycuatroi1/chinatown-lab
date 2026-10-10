@@ -12,6 +12,7 @@ import {
   DRILL_KINDS,
   answerText,
   boardOf,
+  drillShop,
   generateDrill,
   grade,
   type Drill,
@@ -33,7 +34,8 @@ import {
   type Question,
 } from "../model/leitner.ts";
 import { Board, LotInspector } from "./board.tsx";
-import { SeatTag, ShopChip, seatClass } from "./common.tsx";
+import { SeatTag, seatClass } from "./common.tsx";
+import { ShopChip, ShopKey } from "./shop-icon.tsx";
 import { SHOP_IDS } from "../../engine/board.ts";
 
 /** A seed for a first visit: the clock, so two visits do not start on the same questions. */
@@ -288,6 +290,7 @@ interface DrillBodyProps {
 function DrillBody(props: DrillBodyProps) {
   const { drill, answered } = props;
   const answer = drill.answer;
+  const shop = drillShop(drill.task);
   return (
     <>
       <p class="muted small" data-testid="drill-context">
@@ -303,6 +306,11 @@ function DrillBody(props: DrillBodyProps) {
       <p class="drill-prompt" data-testid="drill-prompt">
         {drill.prompt}
       </p>
+      {shop === null ? null : (
+        <p class="drill-shop small" data-testid="drill-shop" data-shop={shop}>
+          Loại ô trong câu hỏi: <ShopChip shop={shop} />
+        </p>
+      )}
       <details class="hint">
         <summary>Công thức</summary>
         <p>{drill.hint}</p>
@@ -417,6 +425,7 @@ function DrillBoard({
         onSelectLot={onSelectLot}
       />
       <LotInspector lot={inspected} state={state} shops={shops} changed={new Set<number>()} />
+      <ShopKey />
       <h3>Ô trên tay</h3>
       <ul class="seat-list hands" data-testid="drill-hands">
         {pos.hands.map((hand, seat) => {

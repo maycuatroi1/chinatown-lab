@@ -6,7 +6,7 @@
 import { LOT_COUNT, SHOP_TYPES } from "../../engine/board.ts";
 import type { Replay } from "../../replay/schema.ts";
 import { RULES } from "../../rules/index.ts";
-import { endValuesText, moneyLabel, seatLabel, shopName, yearLabel } from "../model/labels.ts";
+import { endValuesText, moneyLabel, seatLabel, yearLabel } from "../model/labels.ts";
 import {
   handCounts,
   isFinal,
@@ -18,7 +18,8 @@ import {
   type PlaceEvent,
   type TradeEvent,
 } from "../model/timeline.ts";
-import { LotList, SeatTag, ShopChip } from "./common.tsx";
+import { LotList, SeatTag } from "./common.tsx";
+import { ShopChip, ShopLabel } from "./shop-icon.tsx";
 import { TradeList, tradeSummary } from "./trades.tsx";
 
 export interface PhaseProps {
@@ -115,7 +116,11 @@ export function PhasePanel({ replay, frames, frame, perspective, hideOthers }: P
                 <div>
                   {placements.length === 0
                     ? "Không đặt ô nào."
-                    : placements.map((p) => `lô ${p.lot}: ${shopName(p.shop)}`).join("; ")}
+                    : placements.map((p, i) => (
+                        <span key={p.lot} class="placement">
+                          {i > 0 ? "; " : null}lô {p.lot}: <ShopLabel shop={p.shop} />
+                        </span>
+                      ))}
                 </div>
               </li>
             );

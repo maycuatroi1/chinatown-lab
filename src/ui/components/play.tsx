@@ -51,7 +51,8 @@ import {
 import { isBoolean, readPref, writePref } from "../prefs.ts";
 import { Board, LotInspector } from "./board.tsx";
 import { CoachPanel, CoachReportView } from "./coach.tsx";
-import { SeatTag, ShopChip, seatClass } from "./common.tsx";
+import { SeatTag, seatClass } from "./common.tsx";
+import { ShopChip, ShopIcon, ShopKey, TransferItems } from "./shop-icon.tsx";
 import { OfferComposer } from "./composer.tsx";
 import { PlaySummaryView } from "./summary.tsx";
 import { TradeList } from "./trades.tsx";
@@ -428,6 +429,7 @@ function PlayBoard({
         onSelectLot={onSelectLot}
       />
       <LotInspector lot={selectedLot} state={state} shops={shops} changed={changed} />
+      <ShopKey />
     </section>
   );
 }
@@ -634,7 +636,8 @@ function RespondPanel({
         <ul class="transfers">
           {groupTransfers(request.offer.transfers).map((g) => (
             <li key={`${g.from}-${g.to}`}>
-              <SeatTag seat={g.from} /> <span aria-label="đưa cho">→</span> <SeatTag seat={g.to} />: {g.items.join(", ")}
+              <SeatTag seat={g.from} /> <span aria-label="đưa cho">→</span> <SeatTag seat={g.to} />:{" "}
+              <TransferItems transfers={g.transfers} />
             </li>
           ))}
         </ul>
@@ -704,12 +707,17 @@ function PlacePanel({
       ) : (
         <p class="muted small">Ô đã đặt không di chuyển được. Để trống một lô là giữ chỗ chờ ô khác.</p>
       )}
-      <p class="small">
-        Trên tay:{" "}
-        {hand.length === 0
-          ? "không có ô"
-          : hand.map((h) => `${shopName(h.shop)} ${h.count - used(h.shop)}/${h.count}`).join(", ")}
-        .
+      <p class="small chips-inline" data-testid="place-hand">
+        <span>Trên tay (còn/có):</span>
+        {hand.length === 0 ? (
+          <span>không có ô.</span>
+        ) : (
+          hand.map((h) => (
+            <span key={h.shop} class="place-hand-item" data-shop={h.shop}>
+              <ShopChip shop={h.shop} /> {h.count - used(h.shop)}/{h.count}
+            </span>
+          ))
+        )}
       </p>
       {lots.length === 0 ? (
         <p class="muted">Bạn không có lô trống.</p>
@@ -723,25 +731,28 @@ function PlacePanel({
                     Lô {lot} (khu {districtOf(lot)})
                   </th>
                   <td>
-                    <select
-                      value={choice[lot] ?? ""}
-                      data-testid={`place-lot-${lot}`}
-                      disabled={hand.length === 0}
-                      onChange={(e) => {
-                        const value = e.currentTarget.value;
-                        const next: Record<number, ShopId> = { ...choice };
-                        if (value === "") delete next[lot];
-                        else next[lot] = value;
-                        onChoice(next);
-                      }}
-                    >
-                      <option value="">để trống</option>
-                      {hand.map((h) => (
-                        <option key={h.shop} value={h.shop}>
-                          {shopName(h.shop)}
-                        </option>
-                      ))}
-                    </select>
+                    <div class="place-choice">
+                      <span class="place-icon">{choice[lot] === undefined ? null : <ShopIcon shop={choice[lot]} />}</span>
+                      <select
+                        value={choice[lot] ?? ""}
+                        data-testid={`place-lot-${lot}`}
+                        disabled={hand.length === 0}
+                        onChange={(e) => {
+                          const value = e.currentTarget.value;
+                          const next: Record<number, ShopId> = { ...choice };
+                          if (value === "") delete next[lot];
+                          else next[lot] = value;
+                          onChoice(next);
+                        }}
+                      >
+                        <option value="">để trống</option>
+                        {hand.map((h) => (
+                          <option key={h.shop} value={h.shop}>
+                            {shopName(h.shop)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </td>
                 </tr>
               ))}

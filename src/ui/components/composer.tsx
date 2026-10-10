@@ -9,9 +9,10 @@ import { useEffect, useState } from "preact/hooks";
 import type { ShopId } from "../../engine/board.ts";
 import { MONEY_UNIT, partiesOf } from "../../engine/game.ts";
 import type { Observation, Transfer } from "../../engine/types.ts";
-import { moneyLabel, seatLabel, shopName, transferItem } from "../model/labels.ts";
+import { seatLabel, shopName } from "../model/labels.ts";
 import { handOf, tradableLots } from "../model/play.ts";
 import { SeatTag } from "./common.tsx";
+import { ShopIcon, TransferItem } from "./shop-icon.tsx";
 
 type Kind = Transfer["kind"];
 
@@ -169,7 +170,9 @@ export function OfferComposer({ obs, seatText, maxParties, draft, onDraft, picke
         {kind === "tile" ? (
           <>
             <label>
-              Loại ô
+              <span class="label-with-icon">
+                Loại ô{tile === null ? null : <ShopIcon shop={tile.shop} />}
+              </span>
               <select
                 value={tile?.shop ?? ""}
                 data-testid="draft-shop"
@@ -227,7 +230,7 @@ export function OfferComposer({ obs, seatText, maxParties, draft, onDraft, picke
           {draft.map((t, i) => (
             <li key={i} data-testid="draft-item">
               <SeatTag seat={t.from} /> <span aria-label="đưa cho">→</span> <SeatTag seat={t.to} />:{" "}
-              {t.kind === "money" ? moneyLabel(t.amount) : transferItem(t)}
+              <TransferItem transfer={t} />
               <button
                 type="button"
                 class="link-button"

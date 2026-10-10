@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { RULES } from "../rules/index.ts";
 import { Board, LotInspector } from "./components/board.tsx";
+import { ShopKey } from "./components/shop-icon.tsx";
 import { DrillsMode } from "./components/drills.tsx";
 import { IncomePanel, shopKey, type ShopRow } from "./components/income.tsx";
 import { Loader, readReplayFile } from "./components/loader.tsx";
@@ -270,6 +271,7 @@ export function App() {
                   }}
                 />
                 <LotInspector lot={selectedLot} state={frame.state} shops={shops} changed={frame.changed} />
+                <ShopKey />
                 {RULES.board.verifiedAgainstPhysicalBoard ? null : (
                   <p class="muted small">Lưới bàn đọc từ ảnh chụp, chưa đối chiếu với bàn thật (xem rules.json).</p>
                 )}

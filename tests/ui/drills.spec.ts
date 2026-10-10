@@ -7,7 +7,9 @@
  * exactly as the model and the valuation module say. A round of ten questions stands in for doing ten by hand.
  */
 import { appUrl, expect, test, type Page, type TestInfo } from "./app.ts";
-import { answerText, generateDrill, numberText, type Drill } from "../../src/ui/model/drill.ts";
+import { SHOP_IDS } from "../../src/engine/board.ts";
+import { answerText, drillShop, generateDrill, numberText, type Drill } from "../../src/ui/model/drill.ts";
+import { shopName } from "../../src/ui/model/labels.ts";
 import { freshProgress, nextQuestion, recordAnswer, withBase, type DrillProgress } from "../../src/ui/model/leitner.ts";
 
 const ROUND = 10;
@@ -52,7 +54,31 @@ async function shownDrill(page: Page): Promise<Drill> {
   const drill = generateDrill(seed, kind);
   await expect(page.getByTestId("drill-prompt")).toHaveText(drill.prompt);
   await expect(page.getByTestId("drill-context")).toHaveText(drill.context);
+  await expectDrillShops(page, drill);
   return drill;
+}
+
+/** The tile type the drill asks about and every hand are shown with the icons of the types, named after them. */
+async function expectDrillShops(page: Page, drill: Drill): Promise<void> {
+  const asked = drillShop(drill.task);
+  const tag = page.getByTestId("drill-shop");
+  if (asked === null) await expect(tag).toHaveCount(0);
+  else {
+    await expect(tag).toHaveAttribute("data-shop", asked);
+    await expect(tag.getByRole("img")).toHaveAccessibleName(shopName(asked));
+  }
+  const hands = page.getByTestId("drill-hands").locator(":scope > li");
+  await expect(hands).toHaveCount(drill.position.hands.length);
+  for (const [seat, hand] of drill.position.hands.entries()) {
+    const held = SHOP_IDS.flatMap((shop, t) => ((hand[t] ?? 0) > 0 ? [{ shop, count: hand[t] as number }] : []));
+    const chips = hands.nth(seat).locator(".shop-chip");
+    await expect(chips).toHaveCount(held.length);
+    for (const [i, h] of held.entries()) {
+      await expect(chips.nth(i)).toHaveAttribute("data-shop", h.shop);
+      await expect(chips.nth(i)).toHaveAttribute("data-count", String(h.count));
+      await expect(chips.nth(i).getByRole("img")).toHaveAccessibleName(shopName(h.shop));
+    }
+  }
 }
 
 /** Text that answers `drill` right, written a few ways, or wrong. */

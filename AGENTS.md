@@ -32,7 +32,9 @@ giới repo.
 - Visualizer ở `src/ui/` (Preact, Vite): `npm run dev` mở nó, `npm run test:ui` chạy Playwright ở desktop và 390 px
   (lần đầu `npx playwright install chromium`). Logic đặt ở `src/ui/model/`, không dùng DOM, test bằng Vitest; component
   ở `src/ui/components/`. `src/ui/tsconfig.json` có DOM và JSX, và `tsconfig.json` loại `src/ui`. Màu là token CSS trong
-  `src/ui/styles.css`, có bản cho theme tối; luật đọc từ `RULES`, không chép vào giao diện.
+  `src/ui/styles.css`, có bản cho theme tối; luật đọc từ `RULES`, không chép vào giao diện. Loại tiệm hiện bằng
+  biểu tượng SVG vẽ riêng, tra theo id trong `src/ui/model/shop-icons.ts` (không dùng hình của board game, không tải
+  thư viện icon); spec thêm loại tiệm thì vẽ thêm hình, vì `tests/ui-model.test.ts` đòi mỗi loại một hình riêng.
 - Trang không được tải gì từ mạng (không CDN, không font ngoài, không fetch) vì `npm run build:artifact` build nó thành
   `dist/chinatown.html`, một file HTML tự chứa mở thẳng từ đĩa (`scripts/build-artifact.ts`: `vite build` trong bộ
   nhớ rồi nhúng script và stylesheet bằng `src/tools/artifact.ts`). Lệnh dừng với exit 1 khi bundle có chunk thứ hai

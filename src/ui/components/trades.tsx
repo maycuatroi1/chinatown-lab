@@ -5,6 +5,7 @@
 import { groupTransfers, seatLabel, yearLabel } from "../model/labels.ts";
 import type { OfferEvent, PassEvent, TradeEvent } from "../model/timeline.ts";
 import { SeatTag } from "./common.tsx";
+import { TransferItems } from "./shop-icon.tsx";
 
 type Row =
   | { readonly kind: "offer"; readonly event: OfferEvent }
@@ -61,7 +62,7 @@ export function TradeList({ events, showYear }: { readonly events: readonly Trad
               {groupTransfers(e.transfers).map((g) => (
                 <li key={`${g.from}-${g.to}`}>
                   <SeatTag seat={g.from} /> <span aria-label="đưa cho">→</span> <SeatTag seat={g.to} />:{" "}
-                  {g.items.join(", ")}
+                  <TransferItems transfers={g.transfers} />
                 </li>
               ))}
             </ul>

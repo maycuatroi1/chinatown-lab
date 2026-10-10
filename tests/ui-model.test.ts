@@ -5,7 +5,8 @@ import { incomeBySeat } from "../src/engine/shops.ts";
 import type { Replay } from "../src/replay/schema.ts";
 import { serializeReplay } from "../src/replay/serialize.ts";
 import { RULES } from "../src/rules/index.ts";
-import { PHASE_LABELS, groupTransfers, shopCode, transferItem } from "../src/ui/model/labels.ts";
+import { PHASE_LABELS, groupTransfers, shopName, transferItem } from "../src/ui/model/labels.ts";
+import { FALLBACK_ICON, ICON_GRID, hasShopIcon, shopIcon } from "../src/ui/model/shop-icons.ts";
 import { LoadError, loadReplay, loadReplayText, parseBots, simulateReplay } from "../src/ui/model/load.ts";
 import {
   buildTimeline,
@@ -118,9 +119,34 @@ describe("visualizer labels", () => {
     for (const phase of PHASES) expect(PHASE_LABELS[phase].length).toBeGreaterThan(0);
   });
 
-  it("gives every shop type its own code", () => {
-    const codes = SHOP_IDS.map(shopCode);
-    expect(new Set(codes).size).toBe(SHOP_IDS.length);
+  it("gives every shop type of the spec an icon of its own, named after the type", () => {
+    for (const id of SHOP_IDS) {
+      expect(hasShopIcon(id), `biểu tượng của ${id}`).toBe(true);
+      expect(shopIcon(id).parts.length, id).toBeGreaterThan(0);
+      expect(shopName(id), id).toBe(RULES.shopTypes.find((t) => t.id === id)?.name);
+    }
+    const drawings = SHOP_IDS.map((id) => JSON.stringify(shopIcon(id).parts));
+    expect(new Set(drawings).size, "mỗi loại một hình khác nhau").toBe(SHOP_IDS.length);
+    expect(drawings).not.toContain(JSON.stringify(FALLBACK_ICON.parts));
+    expect(new Set(SHOP_IDS.map((id) => shopIcon(id).subject)).size).toBe(SHOP_IDS.length);
+  });
+
+  it("draws a type without an icon as a shop front", () => {
+    expect(hasShopIcon("no_such_shop")).toBe(false);
+    expect(hasShopIcon("toString")).toBe(false);
+    expect(shopIcon("no_such_shop")).toBe(FALLBACK_ICON);
+  });
+
+  it("draws every icon with absolute commands inside its grid", () => {
+    for (const id of [...SHOP_IDS, "no_such_shop"]) {
+      for (const part of shopIcon(id).parts) {
+        expect(part.d, id).toMatch(/^M[MLHVQTCAZ0-9.\s-]*$/);
+        for (const n of part.d.match(/-?\d*\.?\d+/g) ?? []) {
+          expect(Number(n), `${id}: ${part.d}`).toBeGreaterThanOrEqual(0);
+          expect(Number(n), `${id}: ${part.d}`).toBeLessThanOrEqual(ICON_GRID);
+        }
+      }
+    }
   });
 
   it("groups the transfers of an offer by giver and receiver", () => {
@@ -130,10 +156,11 @@ describe("visualizer labels", () => {
       { kind: "money", amount: 20, from: 1, to: 0 },
       { kind: "tile", shop, count: 2, from: 0, to: 1 },
     ]);
-    expect(groups.map((g) => [g.from, g.to, g.items.length])).toEqual([
-      [0, 1, 2],
-      [1, 0, 1],
+    expect(groups.map((g) => [g.from, g.to, g.transfers.map((t) => t.kind)])).toEqual([
+      [0, 1, ["lot", "tile"]],
+      [1, 0, ["money"]],
     ]);
+    expect(groups[0]?.transfers.map(transferItem)).toEqual(["lô 12", `2 ô ${shopName(shop)}`]);
     expect(transferItem({ kind: "money", amount: 20, from: 1, to: 0 })).toBe("$20k");
     expect(transferItem({ kind: "lot", lot: 12, from: 0, to: 1 })).toBe("lô 12");
   });

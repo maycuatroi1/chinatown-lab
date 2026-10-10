@@ -4,7 +4,8 @@
  */
 import { moneyLabel, seatLabel } from "../model/labels.ts";
 import type { SeatView } from "../model/timeline.ts";
-import { SeatTag, ShopChip, seatClass } from "./common.tsx";
+import { SeatTag, seatClass } from "./common.tsx";
+import { ShopChip } from "./shop-icon.tsx";
 
 export interface PlayersProps {
   readonly views: readonly SeatView[];

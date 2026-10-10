@@ -28,6 +28,7 @@ import {
   DRILL_KINDS,
   answerText,
   boardOf,
+  drillShop,
   generateDrill,
   grade,
   numberText,
@@ -193,6 +194,20 @@ describe("drills from real games", () => {
     const marginal = drills.filter((d) => d.kind === "marginal");
     const rich = marginal.filter((d) => d.answer.type === "number" && d.answer.value.gt(lone));
     expect(rich.length).toBeGreaterThan(marginal.length / 2);
+  });
+
+  it("name the tile type they ask about, for its icon next to the question", () => {
+    for (const d of drills) {
+      const shop = drillShop(d.task);
+      const label = `${d.kind} seed ${d.seed}`;
+      if (d.task.kind === "placement") expect(shop, label).toBe(d.task.shop);
+      else {
+        const item = d.task.kind === "surplus" ? d.task.transfer : d.task.item;
+        expect(shop, label).toBe(item.kind === "tile" ? item.shop : null);
+      }
+      if (shop !== null) expect(SHOP_IDS, label).toContain(shop);
+    }
+    expect(drills.some((d) => d.kind !== "placement" && drillShop(d.task) !== null)).toBe(true);
   });
 });
 

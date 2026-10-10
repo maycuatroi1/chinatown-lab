@@ -6,8 +6,9 @@
  */
 import type { Rational } from "../../valuation/index.ts";
 import { GRADE_LABELS, type CoachReport, type CoachResult } from "../model/coach.ts";
-import { moneyLabel, numberText, seatLabel, transferItem } from "../model/labels.ts";
+import { moneyLabel, numberText, seatLabel } from "../model/labels.ts";
 import { SeatTag } from "./common.tsx";
+import { TransferItem } from "./shop-icon.tsx";
 
 const GRADE_TEXT: Readonly<Record<CoachReport["grade"], string>> = {
   good: "W của bạn không thấp hơn W ở giá chia đôi: bạn giữ ít nhất phần lời công bằng của mình.",
@@ -224,7 +225,7 @@ export function CoachReportView({ report }: { readonly report: CoachReport }) {
                   data-item-g={String(item.G)}
                 >
                   <th scope="row">
-                    {transferItem(item.transfer)}: {seatLabel(item.transfer.from)} → {seatLabel(item.transfer.to)}
+                    <TransferItem transfer={item.transfer} />: {seatLabel(item.transfer.from)} → {seatLabel(item.transfer.to)}
                   </th>
                   <td class="num">{item.loss}</td>
                   <td class="num">{item.gain}</td>
