@@ -468,8 +468,10 @@ function PlaySeats({
             <li key={seat} class={`seat-card ${seatClass(seat)}`} data-seat={seat}>
               <div class="seat-top">
                 <span class={`seat-tag ${seatClass(seat)}`}>
-                  <span class="swatch" aria-hidden="true" />
-                  {seatText(seat)}
+                  <span class="seat-name">
+                    <span class="swatch" aria-hidden="true" />
+                    {seatText(seat)}
+                  </span>
                 </span>
                 <span
                   class={hidden ? "money hidden" : "money"}

@@ -10,7 +10,7 @@ import { groupTransfers, moneyLabel, numberText, seatLabel, yearLabel } from "..
 import { loadReplayText, type LoadedReplay } from "../model/load.ts";
 import type { DealReview, PlaySession } from "../model/play.ts";
 import { CoachReportView } from "./coach.tsx";
-import { SeatTag } from "./common.tsx";
+import { NumberText, SeatTag } from "./common.tsx";
 import { TransferItem, TransferItems } from "./shop-icon.tsx";
 import { saveReplay } from "./loader.tsx";
 import { ResultCard } from "./result.tsx";
@@ -26,12 +26,23 @@ function signedText(value: DealReview["gap"]): string {
   return value.sign() > 0 ? `+${numberText(value)}` : `−${numberText(value.abs())}`;
 }
 
+/** Column names of the deal tables; below 640 px each number cell also shows its column's name (styles.css). */
+const DEAL_COLUMNS = {
+  when: "Lúc",
+  items: "Các món",
+  w: "W thực",
+  wFair: "W ở giá chia đôi",
+  gap: "Chênh",
+  grade: "Mức",
+} as const;
+
 function OfferRows({ rows, human }: { readonly rows: readonly DealReview[]; readonly human: number }) {
   return (
     <>
       {rows.map((d) => (
         <tr
           key={d.index}
+          role="row"
           data-testid="deal-row"
           data-index={String(d.index)}
           data-accepted={String(d.accepted)}
@@ -39,11 +50,11 @@ function OfferRows({ rows, human }: { readonly rows: readonly DealReview[]; read
           data-w-fair={d.report.wFair.toString()}
           data-grade={d.report.grade}
         >
-          <td>
+          <td role="cell" class="deal-when">
             {yearLabel(d.year)}, vòng {d.round}
             <div class="muted small">{d.proposer === human ? "bạn đề nghị" : `${seatLabel(d.proposer)} đề nghị`}</div>
           </td>
-          <td>
+          <td role="cell" class="deal-items">
             <ul class="transfers compact">
               {groupTransfers(d.report.offer.transfers).map((g) => (
                 <li key={`${g.from}-${g.to}`}>
@@ -52,10 +63,16 @@ function OfferRows({ rows, human }: { readonly rows: readonly DealReview[]; read
               ))}
             </ul>
           </td>
-          <td class="num">{numberText(d.report.w)}</td>
-          <td class="num">{numberText(d.report.wFair)}</td>
-          <td class="num">{signedText(d.gap)}</td>
-          <td>
+          <td role="cell" class="num deal-w" data-label={DEAL_COLUMNS.w}>
+            <NumberText text={numberText(d.report.w)} />
+          </td>
+          <td role="cell" class="num deal-w-fair" data-label={DEAL_COLUMNS.wFair}>
+            <NumberText text={numberText(d.report.wFair)} />
+          </td>
+          <td role="cell" class="num deal-gap" data-label={DEAL_COLUMNS.gap}>
+            <NumberText text={signedText(d.gap)} />
+          </td>
+          <td role="cell" class="deal-grade">
             <span class={`grade grade-${d.report.grade}`}>{GRADE_LABELS[d.report.grade]}</span>
           </td>
         </tr>
@@ -64,6 +81,11 @@ function OfferRows({ rows, human }: { readonly rows: readonly DealReview[]; read
   );
 }
 
+/**
+ * A table of deals. Below 640 px styles.css lays each row out as a small card (a grid) instead of six columns, which
+ * no phone font fits; the elements carry explicit table roles because some browsers drop the semantics of a table
+ * whose display changes.
+ */
 function OfferTable({
   rows,
   human,
@@ -79,33 +101,53 @@ function OfferTable({
 }) {
   return (
     <div class="table-wrap">
-      <table class="deal-table" data-testid={testId}>
+      <table class="deal-table" role="table" data-testid={testId}>
         <caption class="muted small">{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Lúc</th>
-            <th scope="col">Các món</th>
-            <th scope="col" class="num">
-              W thực
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              {DEAL_COLUMNS.when}
             </th>
-            <th scope="col" class="num">
-              W ở giá chia đôi
+            <th scope="col" role="columnheader">
+              {DEAL_COLUMNS.items}
             </th>
-            <th scope="col" class="num">
-              Chênh
+            <th scope="col" role="columnheader" class="num">
+              {DEAL_COLUMNS.w}
             </th>
-            <th scope="col">Mức</th>
+            <th scope="col" role="columnheader" class="num">
+              {DEAL_COLUMNS.wFair}
+            </th>
+            <th scope="col" role="columnheader" class="num">
+              {DEAL_COLUMNS.gap}
+            </th>
+            <th scope="col" role="columnheader">
+              {DEAL_COLUMNS.grade}
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           <OfferRows rows={rows} human={human} />
           {total === undefined ? null : (
-            <tr class="total" data-testid="deal-total" data-w={total.w.toString()} data-w-fair={total.wFair.toString()}>
-              <td colSpan={2}>Cộng</td>
-              <td class="num">{numberText(total.w)}</td>
-              <td class="num">{numberText(total.wFair)}</td>
-              <td class="num">{signedText(total.w.sub(total.wFair))}</td>
-              <td />
+            <tr
+              class="total"
+              role="row"
+              data-testid="deal-total"
+              data-w={total.w.toString()}
+              data-w-fair={total.wFair.toString()}
+            >
+              <td role="cell" class="deal-when" colSpan={2}>
+                Cộng
+              </td>
+              <td role="cell" class="num deal-w" data-label={DEAL_COLUMNS.w}>
+                <NumberText text={numberText(total.w)} />
+              </td>
+              <td role="cell" class="num deal-w-fair" data-label={DEAL_COLUMNS.wFair}>
+                <NumberText text={numberText(total.wFair)} />
+              </td>
+              <td role="cell" class="num deal-gap" data-label={DEAL_COLUMNS.gap}>
+                <NumberText text={signedText(total.w.sub(total.wFair))} />
+              </td>
+              <td role="cell" class="deal-grade" />
             </tr>
           )}
         </tbody>
