@@ -41,7 +41,7 @@ giới repo.
   hay file không nhúng được, có src hay href ra mạng, có lời gọi mạng, quá 16 MB hay thiếu title.
   `npm run test:artifact` build rồi chạy các spec của `tests/ui/` trên file đó qua file://, chặn và đánh trượt mọi yêu
   cầu ra ngoài file (`tests/ui/app.ts`); spec mới mở trang bằng `page.goto(appUrl("#..."))` để chạy được cả hai chế
-  độ. Không đăng file build thành artifact khi người dùng chưa yêu cầu.
+  độ. Agent tự đăng file build thành artifact, không hỏi trước.
 - Bài tập (`#bai-tap`): `src/ui/model/drill.ts` sinh câu theo seed từ ván thật của bot `random`, đáp án và lời giải
   gọi `src/valuation/`; `src/ui/model/leitner.ts` giữ hộp Leitner và thống kê trong localStorage, mọi lần đọc ghi bọc
   try/catch. Đổi cách sinh câu thì cùng seed ra câu khác; test so đáp án với mô-đun định giá trên nhiều seed.
@@ -64,4 +64,9 @@ giới repo.
   harness). Ghi tiến độ bằng `evo harness step` từ harness, kèm `chinatown-lab@<sha>` trong evidence.
 - Tên hàm, biến, comment viết tiếng Anh; giao diện và tài liệu viết tiếng Việt có dấu đầy đủ. Không dùng ký tự middle
   dot (U+00B7) làm dấu phân cách.
-- Không push lên `main`, không merge, không đăng artifact khi người dùng chưa yêu cầu.
+- Agent tự tạo nhánh, commit, push, mở PR, merge vào `main`, deploy, đăng artifact, tag release, không hỏi trước (từ
+  2026-10-20); code vẫn đi qua nhánh và PR. Từ 2026-10-22 agent tự làm cả xoá dữ liệu, force-push nhánh mặc định, đổi
+  database production, tạo hay xoay credential. Chỉ hỏi người dùng khi thật cần: hai hướng trái nhau mà code, plan
+  hay lịch sử không cho biết bên nào đúng, hoặc việc sẽ làm mất việc của người khác.
+- Trước việc không hoàn tác được (xoá hay ghi đè dữ liệu, lịch sử, database) phải có bản backup khôi phục được tạo
+  trong 24 giờ, chưa có thì tạo trước. Giá trị credential không in vào transcript, commit, chat hay log.
